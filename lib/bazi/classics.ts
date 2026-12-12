@@ -564,7 +564,7 @@ function chartKeywords(chart?: BaziChart) {
   const precision = chart.birthInfo.sourceTimePrecision;
   return new Set(chart.pillars
     .filter(p => !p.isApproximate && (p.key !== 'time' || !precision || precision === 'minute'))
-    .flatMap(p => [p.ganZhi, p.tenGodStem, ...p.tenGodBranches]));
+    .flatMap(p => chart.pillars[2].isApproximate ? [p.ganZhi] : [p.ganZhi, p.tenGodStem, ...p.tenGodBranches]));
 }
 
 function rankPassages(query: string, limit: number, chart?: BaziChart) {
@@ -578,7 +578,8 @@ function rankPassages(query: string, limit: number, chart?: BaziChart) {
     const exact = primary.includes(text) || passage.id === text;
     const example = passage.exampleFor;
     if (chart && example && !exact && !books.size && !/甲木|十二月/.test(text)
-      && (chart.birthInfo.unknownTime || chart.dayMaster.stem !== example.dayStem
+      && (chart.birthInfo.unknownTime || chart.pillars[2].isApproximate || chart.pillars[1].isApproximate
+        || chart.dayMaster.stem !== example.dayStem
         || chart.pillars[1].branch !== example.monthBranch)) return [];
 
     const supporting = [passage.note, passage.chartUse, passage.boundary, ...passage.keywords].map(classicKey);

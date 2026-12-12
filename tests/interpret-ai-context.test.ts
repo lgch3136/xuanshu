@@ -161,6 +161,35 @@ describe.each(['ziwei', 'bazi'])('%s question and evidence boundaries', (kind) =
 });
 
 describe('Bazi fact-only AI context', () => {
+  it('跨换日点时模型只拿到可核实干支，不拿待确认日干推导的十神', () => {
+    const input = baziChart(true);
+    const data = JSON.parse(buildBaziAiMessages(input, [{ role: 'user', content: '看十神。' }], NOW)[1].content).chart;
+    expect(data.dayMaster).toEqual({ isApproximate: true });
+    expect(data.pillars[0].ganZhi).toBe(input.pillars[0].ganZhi);
+    expect(data.pillars[2]).toEqual({ label: '日柱', isApproximate: true });
+    expect(data.luck.currentAnnual.ganZhi).toBe(input.luck.currentAnnual?.ganZhi);
+    expect(data.luck.estimatedStart).toBe(true);
+    expect(JSON.stringify(data)).not.toMatch(/tenGod|TenGod|lifeStage|structureEvidence|usefulElements|startDate/);
+  });
+
+  it('只知时辰时保留可核实的十神及大运干支，但不发送精确交运日', () => {
+    const input = baziChart();
+    const data = JSON.parse(buildBaziAiMessages(input, [{ role: 'user', content: '起运呢？' }], NOW)[1].content).chart;
+    expect(data.luck.currentDaYun).toEqual({ ganZhi: input.luck.currentDaYun?.ganZhi, isApproximate: true });
+    expect(data.pillars[1].tenGodBranch).toBe(input.pillars[1].tenGodBranch);
+    expect(JSON.stringify(data)).not.toContain(input.luck.currentDaYun!.startDate);
+  });
+
+  it('交节时不通过提示文本传出完整出生日期，不把月令作为定论', () => {
+    const input = generateBaziChart({ ...BIRTH, year: 2024, month: 2, day: 4, hour: 8, clockHour: 16, clockMinute: 27, targetYear: 2026 });
+    const text = buildBaziAiMessages(input, [{ role: 'user', content: '如何判断月令？' }], NOW)[1].content;
+    expect(text).not.toContain('2024-02-04');
+    const data = JSON.parse(text).chart;
+    expect(data.pillars[1]).toEqual({ label: '月柱', isApproximate: true });
+    expect(data.pillars[2].ganZhi).toBe(input.pillars[2].ganZhi);
+    expect(data.structureEvidence).toBeUndefined();
+  });
+
   it('does not send the start date of a pre-luck period or treat it as a normal decade', () => {
     const chart = generateBaziChart({ ...BIRTH, targetYear: 1990, targetMonth: 6, targetDay: 1 });
     expect(chart.luck.currentDaYun?.isBeforeStart).toBe(true);

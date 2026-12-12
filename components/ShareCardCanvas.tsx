@@ -93,7 +93,7 @@ export function BaziShareCardCanvas({ chart, birth, name }: ShareCardProps & { c
               {pending ? <strong className="share-pending">待确认</strong> : <>
                 <strong>{pillar.stem}</strong>
                 <strong>{pillar.branch}</strong>
-                <span>{pillar.key === 'day' ? '日主' : pillar.tenGodStem}</span>
+                <span>{chart.pillars[2].isApproximate ? '十神待核' : pillar.key === 'day' ? '日主' : pillar.tenGodStem}</span>
               </>}
             </div>
           );

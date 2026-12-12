@@ -1,13 +1,17 @@
 import { getAllBaziClassicSources, getBaziClassicSource, searchBaziClassicPassages } from './classics';
 import { getBaziInsightClassicQuery } from './prompts';
+import { baziCertainty } from './certainty';
 import type { BaziChart, BaziInsight } from './types';
 
 type ReviewInsight = Pick<BaziInsight, 'id' | 'title' | 'summary'>;
 
 function formatPillars(chart: BaziChart) {
+  if (chart.pillars.some(p => p.isApproximate)) {
+    return chart.pillars.map(p => p.label + (p.isApproximate ? '待确认' : p.ganZhi)).join('，');
+  }
   const plain = chart.pillars.map(pillar => pillar.ganZhi).join('、');
   const labelled = chart.pillars
-    .map(pillar => `${pillar.label}${pillar.ganZhi}${pillar.isApproximate ? '（暂排）' : ''}`)
+    .map(pillar => pillar.label + pillar.ganZhi)
     .join('，');
   return `${plain}（${labelled}）`;
 }
@@ -30,6 +34,7 @@ export function buildBaziReviewNote(chart: BaziChart, insight?: ReviewInsight) {
   const focus = insight ?? chart.insights[0];
   const currentDaYun = chart.luck.currentDaYun;
   const currentAnnual = getCurrentAnnualNote(chart);
+  const { dayPending, monthPending, estimatedStart } = baziCertainty(chart);
   const passages = searchBaziClassicPassages(getBaziInsightClassicQuery(focus), chart, 3);
   const sourceLedger = getAllBaziClassicSources()
     .map(source => `《${source.source}》${source.accessStatus}/${source.reliability}`)
@@ -40,8 +45,10 @@ export function buildBaziReviewNote(chart: BaziChart, insight?: ReviewInsight) {
     '',
     `出生信息：${chart.solarText}；${chart.lunarText}。`,
     `四柱：${formatPillars(chart)}。`,
-    `日主：${chart.dayMaster.title}，${chart.dayMaster.description}`,
-    `五行气势：${formatElementBalance(chart)}；依据：${formatElementBasis(chart)}；较显：${chart.dominantElement}；补偏线索（非喜用判定）：${chart.usefulElements.join('、') || '待结合原局细看'}；盘面较少：${chart.missingElements.join('、') || '无明显缺项'}。`,
+    dayPending ? '日主：待确认，暂不取十神。' : `日主：${chart.dayMaster.title}，${chart.dayMaster.description}`,
+    dayPending || monthPending
+      ? `五行分布（暂排）：${formatElementBalance(chart)}；依据：${formatElementBasis(chart)}。暂不判断旺衰或补偏。`
+      : `五行气势：${formatElementBalance(chart)}；依据：${formatElementBasis(chart)}；较显：${chart.dominantElement}；补偏线索（非喜用判定）：${chart.usefulElements.join('、') || '待结合原局细看'}；盘面较少：${chart.missingElements.join('、') || '无明显缺项'}。`,
     ...chart.uncertaintyNotes.map(note => `不确定性：${note}`),
     '',
     `## 当前主题：${focus.title}`,
@@ -49,10 +56,13 @@ export function buildBaziReviewNote(chart: BaziChart, insight?: ReviewInsight) {
     '',
     '## 岁运提示',
     `观察时刻：${chart.luck.currentYear}年${chart.luck.currentMonth}月${chart.luck.currentDay}日 ${String(chart.luck.currentHour).padStart(2, '0')}:${String(chart.luck.currentMinute).padStart(2, '0')}（北京时间）。`,
-    currentDaYun
+    monthPending || estimatedStart ? `大运：${currentDaYun && !currentDaYun.isBeforeStart && !chart.birthInfo.unknownTime ? '暂排' + currentDaYun.ganZhi + '，' : ''}交运时间待确认。`
+      : currentDaYun?.isBeforeStart ? '大运：所选时刻尚未起运。'
+      : currentDaYun
       ? `大运：${currentDaYun.ganZhi}（${currentDaYun.yearRange}，${currentDaYun.ageRange}）${chart.luck.currentDaYunNote ? `；${chart.luck.currentDaYunNote.theme} 提醒：${chart.luck.currentDaYunNote.caution}` : ''}`
       : `大运：${chart.luck.startAgeText}起运，当前未落入大运段。`,
-    currentAnnual
+    currentAnnual && dayPending ? `流年：${currentAnnual.label}${currentAnnual.ganZhi}，十神待确认。`
+      : currentAnnual
       ? `流年：${currentAnnual.label}${currentAnnual.ganZhi}为${currentAnnual.tenGod}；${currentAnnual.theme} 提醒：${currentAnnual.caution}`
       : `流年：当前未生成${chart.luck.currentYear}年的专项提示。`,
     '',

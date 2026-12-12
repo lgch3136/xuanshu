@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import BaziPillars from '@/components/BaziPillars';
 import BaziPeriods from '@/components/BaziPeriods';
+import { BaziCurve, BaziElements } from '@/components/BaziAnalysis';
 import { POST } from '@/app/api/bazi/route';
 import { generateBaziChart } from '@/lib/bazi/algorithm';
 import { buildBaziReviewNote } from '@/lib/bazi/review-note';
@@ -59,6 +60,46 @@ describe('八字观察时刻', () => {
 });
 
 describe('四柱联看', () => {
+  it('时辰不详且可能换日时不把正午的时柱、十神或曲线冒充确定结果', () => {
+    const pending = generateBaziChart({ ...sample, unknownTime: true, ...observationFields(target) });
+    expect(pending.pillars[2].isApproximate).toBe(true);
+    const table = renderToStaticMarkup(createElement(BaziPillars, {
+      pillars: [...pending.pillars, ...pending.luck.auxiliaryPillars], unknownTime: true,
+    }));
+    expect(table).toContain('时辰不详');
+    expect(table).not.toContain('title="' + pending.pillars[3].ganZhi + '"');
+    expect(table).not.toContain('data-ten-god=');
+    const elements = renderToStaticMarkup(createElement(BaziElements, { chart: pending }));
+    expect(elements).toContain('日主待确认');
+    expect(elements).not.toContain(pending.dayMaster.description);
+    const periods = renderToStaticMarkup(createElement(BaziPeriods, { chart: pending, current: target, loading: false, select() {} }));
+    expect(periods).not.toContain('data-ten-god=');
+    expect(periods).not.toContain(pending.luck.currentDaYun!.startDate);
+    expect(pending.luck.auxiliaryPillars.find(p => p.key === 'dayun')?.subLabel).toContain('暂排大运');
+    expect(table).not.toContain(pending.luck.currentDaYun!.startDate);
+    const curve = renderToStaticMarkup(createElement(BaziCurve, { chart: pending, loading: false, onSelect() {} }));
+    expect(curve).not.toContain('<polyline');
+    const note = buildBaziReviewNote(pending);
+    expect(note).toContain('日主：待确认');
+    expect(note).toContain('时柱待确认');
+    expect(note).not.toContain('时柱' + pending.pillars[3].ganZhi);
+    expect(note).not.toContain(pending.dayMaster.description);
+    expect(note).not.toContain('补偏线索');
+  });
+
+  it('交节分钟只暂缓受影响的柱，交节后恢复完整解读', () => {
+    const spring = { ...sample, year: 2024, month: 2, day: 4, hour: 8, clockHour: 16, ...observationFields(target) };
+    const pending = generateBaziChart({ ...spring, clockMinute: 27 });
+    const elements = renderToStaticMarkup(createElement(BaziElements, { chart: pending }));
+    expect(elements).toContain(pending.dayMaster.stem + pending.dayMaster.element + '日主');
+    expect(elements).toContain('月令待确认');
+    expect(elements).not.toContain('月令本气');
+    expect(buildBaziReviewNote(pending)).toContain('交运时间待确认');
+    const after = generateBaziChart({ ...spring, clockMinute: 28 });
+    expect(renderToStaticMarkup(createElement(BaziElements, { chart: after }))).toContain('月令本气');
+    expect(buildBaziReviewNote(after)).not.toContain('月柱待确认');
+  });
+
   it('aligns all nine pillars by qi, leaving a gap between the two 午 stems', () => {
     const pillars = [...chart.pillars, ...chart.luck.auxiliaryPillars];
     expect(pillars).toHaveLength(9);

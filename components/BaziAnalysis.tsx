@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { getFamousReference } from '@/lib/references';
+import { baziCertainty } from '@/lib/bazi/certainty';
 import { formToSearchParams } from '@/lib/ziwei/share';
 import type { BirthFormState } from './BirthForm';
 import type { BaziChart, BaziLuckCurvePoint, BaziLuckCurveDomain, ElementBalance } from '@/lib/bazi/types';
@@ -98,7 +99,28 @@ export function BaziSimilarCases({ chart, form }: { chart: BaziChart; form: Birt
 }
 
 export function BaziElements({ chart }: { chart: BaziChart }) {
+  const { dayPending, monthPending } = baziCertainty(chart);
   const same = chart.elements.find(item => item.name === chart.dayMaster.element);
+  if (dayPending || monthPending) {
+    const command = chart.structureEvidence.monthCommand;
+    return <div className="bazi-evidence">
+      <div className="bazi-daymaster">
+        <strong>{dayPending ? '日主待确认' : chart.dayMaster.stem + chart.dayMaster.element + '日主'} · {monthPending ? '月令待确认' : command.branch + '月'}</strong>
+        {dayPending && <p>出生时段跨过换日点，日主可能不同，十神和通根需要重新核对。</p>}
+        {monthPending && <p>出生时段跨过交节时刻，确认在交节前还是交节后，才能确定月令。</p>}
+        {!monthPending && <p>月支为{command.branch}，本气为{command.mainStem}。</p>}
+      </div>
+      <div className="bazi-elements">
+        <div className="bazi-side-title"><span>五行分布 · 暂排</span></div>
+        {chart.elements.map(item => <ElementBar key={item.name} item={item} />)}
+        <ElementBasisNote chart={chart} />
+      </div>
+      <div className="bazi-strength-card">
+        <div className="bazi-side-title"><span>旺衰与喜忌</span></div>
+        <p>分布只对应当前暂排方案。出生时间确认前，不据此判断旺衰或补偏。</p>
+      </div>
+    </div>;
+  }
   return <div className="bazi-evidence">
     <div className="bazi-daymaster">
       <strong>{chart.dayMaster.stem} · {chart.dayMaster.yinYang}{chart.dayMaster.element}日主</strong>
@@ -176,6 +198,9 @@ export function BaziCurve({ chart, loading, onSelect }: {
 }) {
   const [activeCurve, setActiveCurve] = useState<BaziLuckCurveDomain>('overall');
   const activeCurvePoints = chart.luck.luckCurves[activeCurve];
+  if (baziCertainty(chart).dayPending) {
+    return <p className="bazi-empty-note">日主待确认，暂不按十神生成岁运结构线。</p>;
+  }
   const activeCurveTab = BAZI_CURVE_TABS.find(item => item.id === activeCurve) ?? BAZI_CURVE_TABS[0];
   const current = activeCurvePoints.find(item => item.year === chart.luck.currentYear);
   return (

@@ -1,6 +1,7 @@
 import { LOCAL_READING_LABEL, localReadingLimit, matchesClassicTitle, requestedClassicTitles } from '@/lib/shared/interpretation-context';
 import { getAllBaziClassicPassages, getAllBaziClassicSources, getBaziClassicEntries, getBaziClassicSource, searchBaziClassicPassages } from './classics';
 import type { BaziChart } from './types';
+import { baziCertainty } from './certainty';
 
 function classicsText(chart: BaziChart, prompt: string) {
   const sources = getAllBaziClassicSources();
@@ -116,8 +117,8 @@ export function buildBaziLocalReading(
   prompt = '八字总览',
   _options: { redactBirth?: boolean } = {},
 ) {
-  const { luck, dayMaster, structureEvidence, elementBasis } = chart;
-  const unknown = elementBasis === 'three-pillars-estimate' || Boolean(chart.birthInfo.unknownTime);
+  const { luck, dayMaster, structureEvidence } = chart;
+  const { unknownTime: unknown, dayPending, monthPending, estimatedStart } = baziCertainty(chart);
   const limit = localReadingLimit(prompt, {
     year: luck.currentYear, month: luck.currentMonth, day: luck.currentDay,
     hour: luck.currentHour, minute: luck.currentMinute,
@@ -128,8 +129,6 @@ export function buildBaziLocalReading(
   const lines = [LOCAL_READING_LABEL];
   const command = structureEvidence.monthCommand;
   const day = `${dayMaster.stem}${dayMaster.element}日主`;
-  const dayPending = chart.pillars[2].isApproximate;
-  const monthPending = chart.pillars[1].isApproximate;
   const month = monthPending ? '月柱接近交节，月令待确认'
     : dayPending ? `月令是${command.branch}，本气是${command.mainStem}；日柱可能跨过换日点，十神待确认`
       : `月令是${command.branch}，本气${command.mainStem}，对${day}来说是${command.mainTenGod}`;
@@ -184,7 +183,7 @@ export function buildBaziLocalReading(
       const detail = pillars.map(p => `${p.label}${p.isApproximate ? '（暂排）' : ''}${p.branch}藏${p.hiddenStems.join('、')}`).join('；');
       lines.push(`藏干是地支中所含的天干。${detail}。`);
     }
-    if (/五行/.test(topic)) lines.push(`${chart.elements.map(item => item.name + item.percent + '%').join('、')}。占比只描述分布，不能据此断定旺衰或喜用神。`);
+    if (/五行/.test(topic)) lines.push(`${dayPending || monthPending ? '以下为暂排分布：' : ''}${chart.elements.map(item => item.name + item.percent + '%').join('、')}。占比只描述分布，不能据此断定旺衰或喜用神。`);
     return lines.join('\n\n');
   }
 
@@ -193,8 +192,10 @@ export function buildBaziLocalReading(
   if (timing && !detailed && !/流日|流时|时刻/.test(topic)) {
     const reminder = chart.insights.find(item => item.id === 'timing');
     if (reminder) lines.push(reminder.summary);
-    if (/大运/.test(topic) && period && !unknown) {
-      lines.push(period.isBeforeStart ? '所选时刻尚未起运。' : `所选时刻的大运是${period.ganZhi}。`);
+    if (/大运/.test(topic) && period) {
+      lines.push(estimatedStart ? (unknown || period.isBeforeStart ? '起运日期需要核实出生时刻，暂不指定唯一大运。'
+        : `所选时刻暂排为${period.ganZhi}大运，交运日期待核。`)
+        : period.isBeforeStart ? '所选时刻尚未起运。' : `所选时刻的大运是${period.ganZhi}。`);
     }
     if (luck.observationNote) lines.push(luck.observationNote);
     return lines.join('\n\n');
@@ -209,8 +210,9 @@ export function buildBaziLocalReading(
   if (annual) lines.push(`**所选时刻${clock ? ' ' + clock : ''}**：${flow.filter(Boolean).join('、')}。这里的年份指观察时刻，不代表全年都用同一组干支。`);
   if (luck.observationNote) lines.push(luck.observationNote);
   if (timing) lines.push(facts);
-  if (period?.isBeforeStart) lines.push('所选时刻尚未起运。');
-  else if (period && !unknown && !dayPending) {
+  if (period && estimatedStart) lines.push('交运日期按暂排时间估算，需要核实出生时刻。');
+  if (period?.isBeforeStart && !estimatedStart) lines.push('所选时刻尚未起运。');
+  else if (period && !period.isBeforeStart && !dayPending && !unknown) {
     lines.push(`当前大运：${period.ganZhi}。当前大运提示：${period.ganZhi}为${period.tenGodStem}（按天干对日主取十神）。`);
   }
   if (annual && !unknown && !dayPending) {

@@ -2,6 +2,7 @@ import { LunarUtil, Solar } from 'lunar-javascript';
 import { calcLongitudeAdjustedClock } from '@/lib/ziwei/share';
 import { MAX_LIUNIAN_YEAR, MIN_LIUNIAN_YEAR } from '@/lib/ziwei/time-navigation';
 import { getShanghaiDateTimeParts } from '@/lib/shared/shanghai-date';
+import { estimatedLuckStart } from './certainty';
 import type {
   BaziAuxiliaryPillar,
   BaziAnnualFortune,
@@ -1165,7 +1166,8 @@ function buildLuckInfo(
   );
   const auxiliaryPillars: BaziAuxiliaryPillar[] = [
     currentDaYun && !currentDaYun.isBeforeStart
-      ? buildAuxiliaryPillar('dayun', '大运', `${currentDaYun.startDate} 起`, currentDaYun, dayStem, currentDaYun.xunKong, true)
+      ? buildAuxiliaryPillar('dayun', '大运', estimatedLuckStart(input) ? '暂排大运，交运日期待核' : `${currentDaYun.startDate} 起`,
+        currentDaYun, dayStem, currentDaYun.xunKong, true)
       : undefined,
     currentAnnual
       ? buildAuxiliaryPillar('liunian', '流年', `${currentYear}年 · 虚岁${currentAnnual.age}`, currentAnnual, dayStem, currentAnnual.xunKong, true)
@@ -1302,7 +1304,7 @@ export function generateBaziChart(input: BaziBirthInfo): BaziChart {
   const jieTime = birthJie?.getSolar();
   const termNote = !bounds.length && birthJie && jieTime && jieTime.getHour() === beijing.hour &&
     jieTime.getMinute() === beijing.minute && jieTime.getSecond() > 0
-    ? `出生分钟内交${birthJie.getName()}（北京时间 ${jieTime.toYmdHms()}），按该分钟第 0 秒暂排，请核对交节前后。`
+    ? `出生分钟内交${birthJie.getName()}（北京时间 ${[jieTime.getHour(), jieTime.getMinute(), jieTime.getSecond()].map(n => String(n).padStart(2, '0')).join(':')}），按该分钟第 0 秒暂排，请核对交节前后。`
     : undefined;
   const directionUncertain = Boolean(termNote && birthJie?.getName() === '立春')
     || bounds.some(point => point.term.getYear() !== civilEightChar.getYear());
@@ -1323,7 +1325,7 @@ export function generateBaziChart(input: BaziBirthInfo): BaziChart {
   const uncertaintyNotes: string[] = [];
   if (termNote) uncertaintyNotes.push(termNote);
   if (input.unknownTime) {
-    uncertaintyNotes.push('时辰不详：时柱按正午暂排，仅用于版面占位，不参与五行百分比、补偏观察、缺项判断或合冲刑害。');
+    uncertaintyNotes.push('时辰不详：时柱不参与五行百分比、补偏观察、缺项判断或合冲刑害。');
   } else if (isBranchOnly(input)) {
     uncertaintyNotes.push('只知时辰，所示钟点为暂排时刻，起运日期需结合实际出生时间复核。');
   }
@@ -1346,11 +1348,13 @@ export function generateBaziChart(input: BaziBirthInfo): BaziChart {
   const missingElements = elements.filter(item => item.percent <= 5).map(item => item.name);
   const healthReference = buildHealthReference(elements, dayMaster, usefulElements);
   const summary = [
-    `${dayMaster.stem}${dayMaster.element}日主，五行以${sortedElements[0].name}气较显。`,
+    alternateDayGanZhi ? '出生时段跨换日点，日主和十神待确认。' : `${dayMaster.stem}${dayMaster.element}日主。`,
+    monthBoundaryUncertain ? '出生时段跨节界，月令待确认。' : '',
     input.unknownTime
       ? '时辰不详，五行按年、月、日三柱估算；时柱仅暂排，不纳入评分。'
-      : `时柱为${pillars[3].ganZhi}。`,
-    `可优先观察${usefulElements.join('、')}相关的生活与选择线索。`,
+      : alternateDayGanZhi ? '时柱暂排。' : `时柱为${pillars[3].ganZhi}。`,
+    alternateDayGanZhi || monthBoundaryUncertain ? '五行分布仅代表暂排方案。'
+      : `五行以${sortedElements[0].name}气较显，可优先观察${usefulElements.join('、')}相关的生活与选择线索。`,
   ].join('');
 
   const partial = {

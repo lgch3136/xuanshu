@@ -58,7 +58,7 @@ npm start -- --hostname 127.0.0.1
 
 生产运行需要 Node.js 服务，不是静态导出。公开部署应设置 `NEXT_PUBLIC_SITE_URL`，使用受信任的 HTTPS 反向代理，独立管理模型用量和访问权限。不要启用本机开关、协同预览或商业化预览。账户、会员、支付与管理功能属于[设计及只读预览](docs/commercialization-architecture.md)，没有可收款的支付链路。
 
-维护者在发布前先更新远端引用，执行 `npm run repo:check`，检查待推送的差异、文件和提交历史。仓库标识见 [AGENTS.md](AGENTS.md)。本地开发不要求更改 fork 的远端地址。
+维护者平时可用 `npm run repo:check` 离线核对。发布前先检查远端地址，执行 `git fetch origin main`，再用 `npm run repo:check -- --remote` 通过已登录的 GitHub CLI 只读核验仓库编号、归属、默认分支、公开状态、推送权限和主分支基线。仍须人工审查待发布的差异、文件和历史。仓库标识见 [AGENTS.md](AGENTS.md)。这些检查仅适用于本项目维护者；开发自己的 fork 不需要更改远端地址。
 
 ## 来源与许可
 

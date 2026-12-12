@@ -1,6 +1,7 @@
 'use client';
 
 import { getBaziNatalChatKey, getBaziTimingChatKey } from '@/lib/bazi/chat-context';
+import { baziCertainty } from '@/lib/bazi/certainty';
 import type { BaziChart } from '@/lib/bazi/types';
 import ReadingPanel, { type ReadingTopic } from './ReadingPanel';
 
@@ -25,10 +26,9 @@ const pad = (value: number) => String(value).padStart(2, '0');
 
 export default function BaziChatPanel({ chart, blocked, draftPrompt = '', draftPromptId = 0, draftAutoSend = false }: BaziChatPanelProps) {
   const { luck, dayMaster, structureEvidence: { monthCommand } } = chart;
-  const dayPending = chart.pillars[2].isApproximate;
-  const monthPending = chart.pillars[1].isApproximate;
+  const { dayPending, monthPending, unknownTime } = baziCertainty(chart);
   const warning = [
-    chart.birthInfo.unknownTime && '时辰不详，时柱不作定论。',
+    unknownTime && '时辰不详，时柱不作定论。',
     luck.direction === '待确认' && '出生时段跨立春，大运顺逆待确认。',
   ].filter(Boolean).join('');
   const scope = luck.currentYear + '年' + luck.currentMonth + '月' + luck.currentDay + '日 '

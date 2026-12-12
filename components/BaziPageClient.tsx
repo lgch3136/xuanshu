@@ -307,9 +307,10 @@ export default function BaziPageClient({ initialChart, initialForm: form, invali
                 {pinned ? <PinOff size={15} /> : <Pin size={15} />}
               </button>
             </div>
-            <BaziPillars pillars={displayPillars} />
+            <BaziPillars pillars={displayPillars} unknownTime={chart.birthInfo.unknownTime} />
             <div className="bazi-context-row">
-              {chart.birthInfo.unknownTime ? <span>命宫、身宫待时辰确认</span> : <>
+              {chart.pillars[1].isApproximate ? <span>胎元、命宫、身宫待月柱确认</span>
+                : chart.birthInfo.unknownTime || chart.pillars[3].isApproximate ? <span>命宫、身宫待时辰确认</span> : <>
                 <span>胎元 {chart.taiYuan}</span><span>命宫 {chart.mingGong}</span><span>身宫 {chart.shenGong}</span>
               </>}
               <span className="bazi-elements-legend" aria-label="五行色标">
