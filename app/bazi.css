@@ -1,0 +1,263 @@
+/* One chart, two independently scrollable work areas. */
+.bazi-shell { min-height: 100dvh; background: var(--bg-0); }
+.bazi-workbench {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(340px,32%);
+  height: calc(100dvh - 56px); min-height: 380px; margin: 0 auto;
+  color: var(--tx-1); font: 14px/1.6 var(--font-ui);
+}
+.bazi-ai-wide { min-width: 0; min-height: 0; border-left: 1px solid var(--bdr-med); background: var(--bg-card); }
+.bazi-ai-wide .reading-panel { border: 0; padding: 8px 14px 12px; }
+.bazi-main-panel {
+  position: relative; container: bazi / inline-size;
+  width: 100%; max-width: 1180px; margin-inline: auto; padding: 0 20px 40px;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  min-width: 0; min-height: 0; color: var(--tx-1);
+}
+.bazi-main-panel :is(button,summary) { cursor: pointer; color: inherit; }
+.bazi-main-panel button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 0; background: transparent; }
+.bazi-main-panel button:disabled { cursor: default; opacity: .65; }
+.bazi-main-panel :is(button,a,input,summary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.bazi-main-panel :is(small,em) { color: var(--tx-2); font-size: 12px; font-style: normal; }
+.bazi-main-panel h1, .bazi-main-panel h2, .bazi-main-panel p { margin: 0; }
+.bazi-main-panel a { color: var(--ac-dim); text-decoration: underline; text-underline-offset: 4px; }
+.bazi-chart-head, .bazi-auxiliary-controls, .bazi-context-row, .bazi-luck-title, .bazi-luck-data, .bazi-side-title {
+  display: flex; align-items: center; min-width: 0; flex-wrap: wrap;
+}
+.bazi-chart-head { justify-content: space-between; padding: 14px 0 4px; gap: 6px 14px; }
+.bazi-chart-head > div { display: flex; align-items: baseline; gap: 1px 12px; flex-wrap: wrap; min-width: 0; }
+.bazi-chart-head h1 { font: 600 23px/1.4 var(--font-kai); color: var(--tx-0); overflow-wrap: anywhere; }
+.bazi-chart-head p { font-size: 12px; color: var(--tx-2); }
+.bazi-chart-head .bazi-observe-toggle {
+  background: var(--bg-card); color: var(--ac-dim); border: 1px solid var(--bdr-med); gap: 7px;
+  min-height: 38px; padding: 4px 12px; font-size: 13px; border-radius: 6px; font-variant-numeric: tabular-nums;
+}
+.bazi-observe-toggle[aria-expanded=true] { border-color: var(--ac); color: var(--ac); }
+.bazi-notice { color: var(--seal); padding: 6px 0; font-size: 13px; overflow-wrap: anywhere; }
+.bazi-notice button { padding-inline: 8px; text-decoration: underline; }
+.bazi-update { position: absolute; z-index: 2; bottom: 44px; right: 0; padding: 4px 10px; background: var(--ac); color: var(--tx-inv); border-radius: 4px; font-size: 13px; }
+.bazi-observe { margin: 10px 0; display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.bazi-observe > div { display: grid; gap: 4px; flex: 1 0 190px; min-width: 0; }
+.bazi-observe > div:first-child { flex-basis: 225px; }
+.bazi-observe > div > div, .bazi-observe .bazi-observe-actions { display: flex; align-items: center; }
+.bazi-observe > div > div { border-radius: 6px; background: var(--bg-card); border: 1px solid var(--bdr-med); }
+.bazi-observe label { color: var(--tx-2); font-size: 12px; }
+.bazi-observe input { min-width: 0; flex: 1; font: 16px var(--font-ui); color: var(--tx-0); background: var(--bg-card); text-align: center; }
+.bazi-observe button { min-width: 36px; min-height: 38px; border-radius: 5px; color: var(--ac-dim); }
+.bazi-observe .bazi-observe-actions { gap: 6px; flex: 0 0 auto; }
+.bazi-observe-actions button { padding: 6px 12px; background: var(--bg-card); border: 1px solid var(--bdr-med); min-height: 40px; }
+.bazi-observe-actions button[type=submit], .bazi-reading-actions button:first-child { background: var(--ac); border-color: var(--ac); color: var(--tx-inv); }
+.bazi-panel-top { position: relative; z-index: 3; background: var(--bg-0); }
+.bazi-auxiliary-controls { gap: 2px 18px; margin-bottom: 4px; }
+.bazi-auxiliary-controls > span { font-size: 12px; color: var(--tx-2); }
+.bazi-auxiliary-controls label { display: inline-flex; gap: 6px; min-height: 36px; align-items: center; cursor: pointer; font-size: 13px; }
+.bazi-auxiliary-controls input { width: 15px; height: 15px; accent-color: var(--ac); cursor: pointer; }
+.bazi-auxiliary-controls .bazi-pin { display: none; margin-left: auto; width: 36px; height: 36px; color: var(--ac-dim); }
+.bazi-context-row { gap: 0 18px; min-height: 34px; font-size: 12px; color: var(--tx-2); padding: 4px 2px; }
+.bazi-elements-legend { display: inline-flex; gap: 9px; margin-left: auto; }
+.bazi-elements-legend b { font-weight: 550; }
+.bazi-main-panel [data-element="木"] { color: var(--wx-mu); }
+.bazi-main-panel [data-element="火"] { color: var(--wx-huo); }
+.bazi-main-panel [data-element="土"] { color: var(--wx-tu); }
+.bazi-main-panel [data-element="金"] { color: var(--wx-jin); }
+.bazi-main-panel [data-element="水"] { color: var(--wx-shui); }
+
+/* Native table rows align 本气、中气、余气, including empty positions. */
+.bazi-table-wrap {
+  --label: 66px; --base: 13px; --glyph: 30px; --mark: 13px;
+  border: 1px solid var(--chart-grid); background: var(--chart-paper); border-radius: 6px; overflow: hidden;
+}
+.bazi-pillar-table { table-layout: fixed; border-collapse: collapse; text-align: center; width: 100%; font-size: var(--base); }
+.bazi-row-heading { width: var(--label); }
+.bazi-pillar-table col[data-kind=aux] { background: color-mix(in srgb,var(--ac-bg) 44%,var(--chart-paper)); }
+.bazi-pillar-table col[data-kind=day] { background: color-mix(in srgb,var(--wx-tu) 6%,var(--chart-paper)); }
+.bazi-pillar-table :where(td,th) { padding: 0; vertical-align: middle; line-height: 1.35; overflow-wrap: anywhere; }
+.bazi-pillar-table tr > * + * { border-left: 1px solid var(--bdr); }
+.bazi-pillar-table tr > :nth-child(6) { border-left-color: var(--ac-bdr); }
+.bazi-pillar-table tbody { border-top: 1px solid var(--bdr-med); }
+.bazi-pillar-table th { font-weight: 500; color: var(--tx-2); }
+.bazi-pillar-table thead th { height: 33px; background: var(--chart-paper-raised); }
+.bazi-pillar-table thead th:not(:first-child) { color: var(--tx-0); font-weight: 600; }
+.bazi-pillar-table thead th:nth-child(n+6) { color: var(--ac-dim); background: var(--ac-bg); }
+.bazi-pillar-table thead th small { font-size: 11px; color: var(--seal); display: block; }
+.bazi-glyph, .bazi-hidden-stem { display: flex; align-items: center; justify-content: center; min-height: 44px; gap: 5px; }
+.bazi-glyph b { font: 600 var(--glyph)/1.1 var(--font-kai); }
+.bazi-glyph small, .bazi-period-pair small { font: 500 var(--mark,13px)/1.25 var(--font-kai); }
+.bazi-hidden-rows th, .bazi-hidden-rows td { height: 24px; }
+.bazi-hidden-rows th { font-size: 12px; }
+.bazi-hidden-rows th span { margin-right: 3px; }
+.bazi-hidden-rows tr:not(:first-child) th span { visibility: hidden; }
+.bazi-hidden-stem { min-height: 22px; gap: 4px; }
+.bazi-hidden-stem b { font: 550 16px/1.2 var(--font-kai); }
+.bazi-hidden-stem small { color: inherit; font: 500 var(--mark)/1.2 var(--font-kai); }
+.bazi-gap { color: var(--bdr-heavy); }
+.bazi-secondary-rows :is(td,th) { height: 24px; color: var(--tx-2); font-size: var(--base); }
+.bazi-secondary-rows tr + tr { border-top: 1px solid var(--bdr); }
+
+.bazi-module-nav { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); border-bottom: 1px solid var(--bdr-med); }
+.bazi-module-nav button { min-height: 40px; border-bottom: 2px solid transparent; color: var(--tx-2); }
+.bazi-module-nav button[aria-pressed=true] { border-bottom-color: var(--ac); color: var(--ac-dim); font-weight: 650; }
+.bazi-module { padding-top: 12px; }
+.bazi-module h2 { font: 600 19px/1.42 var(--font-kai); color: var(--tx-0); }
+.bazi-luck-section { display: grid; gap: 12px; }
+.bazi-luck-title { justify-content: space-between; gap: 4px 12px; padding: 0 0 6px; }
+.bazi-luck-title > :not(h2) { font-size: 12px; color: var(--tx-2); font-weight: 400; }
+.bazi-periods { min-width: 0; container: periods / inline-size; }
+.bazi-periods .bazi-luck-title { justify-content: start; }
+.bazi-track-actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.bazi-track-actions button { width: 32px; height: 32px; border: 1px solid var(--bdr-med); border-radius: 5px; background: var(--bg-card); }
+.bazi-track-actions button:disabled { opacity: .4; cursor: default; }
+.bazi-period-track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(72px,1fr);
+  overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity;
+  overscroll-behavior-inline: contain; border: 1px solid var(--bdr-med); border-radius: 6px;
+  background: var(--bg-card);
+}
+.bazi-period-track .bazi-period-card {
+  display: grid; justify-items: center; gap: 0; padding: 6px 1px; min-width: 0; color: var(--tx-1);
+  scroll-snap-align: center; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.bazi-period-card + .bazi-period-card { border-left: 1px solid var(--bdr); }
+.bazi-period-card > small { font-size: 11px; padding: 0 0 4px; }
+.bazi-period-card[aria-pressed=true] { background: var(--ac-bg); color: var(--ac-dim); box-shadow: inset 0 3px var(--ac); font-weight: 600; }
+.bazi-period-pair { display: grid; grid-template-columns: 24px 28px; align-items: center; }
+.bazi-period-pair b { font: 600 22px/1.22 var(--font-kai); }
+.bazi-luck-data { gap: 6px 24px; margin: 0; }
+.bazi-luck-data div { display: flex; gap: 8px; }
+.bazi-luck-data dt { color: var(--tx-2); }
+.bazi-luck-data dd { margin: 0; }
+.bazi-timing-notes, .bazi-evidence, .bazi-relation-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 20px; }
+.bazi-timing-note, .bazi-evidence > div, .bazi-relation-grid article, .bazi-similar-grid article,
+.bazi-classics article, .bazi-curve-focus { display: grid; gap: 5px; align-content: start; border-top: 1px solid var(--bdr-med); padding: 12px 0; }
+.bazi-evidence > div:first-child, .bazi-evidence > div:nth-child(2) { border: 0; }
+.bazi-evidence :is(.bazi-daymaster,.bazi-health-card) { grid-column: 1/-1; }
+.bazi-side-title { justify-content: space-between; gap: 5px; }
+.bazi-timing-note > span, .bazi-side-title > span, .bazi-classic-meta { color: var(--ac-dim); }
+.bazi-element-row { display: grid; grid-template-columns: minmax(112px,1fr) 1fr 34px; align-items: center; gap: 6px; }
+.bazi-element-row > div:first-child { display: flex; align-items: center; gap: 6px; }
+.bazi-element-row > div:first-child > span { color: var(--tx-2); font-size: 12px; }
+.bazi-element-meter { height: 5px; background: var(--bdr); border-radius: 2px; }
+.bazi-element-meter i { display: block; background: currentColor; height: 100%; border-radius: 2px; }
+.bazi-element-row em { text-align: right; }
+.bazi-module details { border-top: 1px solid var(--bdr-med); margin-block: 10px; }
+.bazi-module details summary { padding: 10px 0; color: var(--ac-dim); font-weight: 500; }
+.bazi-health-focus article { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 4px 0; }
+.bazi-element-basis, .bazi-curve-method, .bazi-classics > p { color: var(--tx-2); font-size: 13px; }
+
+.bazi-curve-tabs, .bazi-insight-grid, .bazi-curve-list { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; margin: 10px 0; }
+.bazi-insight-grid { grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0 0 12px; }
+.bazi-curve-tabs button, .bazi-insight-grid button, .bazi-curve-list button,
+.bazi-reading-actions button, .bazi-relation-toggle {
+  min-height: 38px; background: var(--bg-card); border: 1px solid var(--bdr-med); border-radius: 5px; font-size: 13px;
+}
+.bazi-module :is(.bazi-curve-tabs,.bazi-insight-grid,.bazi-curve-list) button[aria-pressed=true] { background: var(--ac-bg); border-color: var(--ac); color: var(--ac-dim); font-weight: 600; }
+.bazi-curve-chart { background: var(--bg-card); border-radius: 5px; }
+.bazi-curve-chart svg { width: 100%; max-height: 235px; }
+.bazi-curve-chart line { stroke: var(--bdr-med); stroke-dasharray: 3 3; }
+.bazi-curve-chart polyline { fill: none; stroke: var(--ac); stroke-width: 2; }
+.bazi-curve-chart circle { fill: var(--ac); }
+.bazi-curve-chart circle[data-current=true] { fill: var(--seal); }
+.bazi-curve-chart text { fill: var(--tx-2); font: 12px var(--font-ui); text-anchor: middle; }
+.bazi-curve-list { grid-template-columns: repeat(10,minmax(0,1fr)); }
+.bazi-curve-list button { flex-direction: column; line-height: 1.25; padding: 6px 0; }
+.bazi-relation-grid article[data-tone=conflict] > span { color: var(--seal); }
+.bazi-relation-grid article > span { color: var(--ac-dim); }
+.bazi-relation-board .bazi-relation-toggle { padding-inline: 14px; }
+.bazi-similar-head, .bazi-similar-grid header, .bazi-reading-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.bazi-similar-head strong, .bazi-similar-grid header strong, .bazi-classics article > strong,
+.bazi-timing-note strong, .bazi-daymaster strong, .bazi-curve-focus strong { font: 600 18px/1.5 var(--font-kai); color: var(--tx-0); }
+.bazi-similar-grid header strong { margin-right: 12px; }
+.bazi-similar-grid article a { justify-self: start; padding: 5px 0; }
+.bazi-similar-grid header span, .bazi-similar-intro, .bazi-similar-grid article p { color: var(--tx-2); font-size: 13px; }
+.bazi-similar-cases .bazi-similar-intro { margin: 8px 0 12px; }
+.bazi-similar-reasons { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--ac-dim); }
+.bazi-reading-actions { justify-content: start; margin: 12px 0; }
+.bazi-reading-actions button { padding: 4px 12px; }
+.bazi-review-note textarea, .bazi-classic-search input { padding: 8px 12px; font-size: 16px; color: var(--tx-0); border: 1px solid var(--bdr-med); border-radius: 5px; background: var(--bg-card); min-width: 0; width: 100%; }
+.bazi-classic-search { display: grid; align-items: center; gap: 8px; margin: 12px 0; grid-template-columns: auto 1fr; }
+.bazi-methodology p { margin: 8px 0; }
+.bazi-methodology p strong, .bazi-classic-meta i { margin-inline: 6px; font-style: normal; }
+.bazi-classics blockquote { margin: 0; padding: 6px 12px; border-left: 2px solid var(--ac); font: 16px/1.7 var(--font-kai); }
+.bazi-classics article a { justify-self: start; }
+@media (hover:hover) {
+  .bazi-main-panel button:enabled:is(.bazi-observe-toggle,.bazi-pin,:not([aria-pressed=true]).bazi-period-card):hover,
+  .bazi-module-nav button:hover, .bazi-track-actions button:enabled:hover { background: var(--ac-bg); color: var(--ac-dim); }
+}
+@media screen and (min-width: 1101px) and (min-height: 660px) {
+  .bazi-panel-top[data-pinned=true] { position: sticky; top: 0; }
+  .bazi-auxiliary-controls .bazi-pin { display: inline-grid; }
+}
+@media screen and (max-width: 1100px) {
+  .bazi-workbench { display: block; height: auto; }
+  .bazi-workbench .bazi-mobile-view-switch { width: 100%; max-width: none; margin: 0; border-radius: 0; border-width: 0 0 1px; }
+  .bazi-main-panel { padding: 0 12px 26px; overflow: visible; }
+  .bazi-ai-wide { border: 0; height: calc(100dvh - 104px); min-height: 370px; }
+  .bazi-workbench[data-mobile-view=chart] .bazi-ai-wide,
+  .bazi-workbench[data-mobile-view=reading] .bazi-main-panel { display: none; }
+}
+@media screen and (max-width: 760px) {
+  .bazi-ai-wide { height: calc(100dvh - 139px); }
+  .bazi-ai-wide .reading-panel { padding: 5px 11px; }
+  .bazi-main-panel { padding-inline: 8px; }
+  .bazi-chart-head { padding: 8px 0 2px; }
+  .bazi-chart-head h1 { font-size: 21px; }
+  .bazi-panel-top { padding-top: 0; }
+  .bazi-chart-head .bazi-observe-toggle { padding: 4px 9px; font-size: 13px; }
+  .bazi-auxiliary-controls { gap: 0; justify-content: space-between; }
+  .bazi-auxiliary-controls label { min-height: 38px; gap: 4px; }
+  .bazi-context-row { gap: 2px 10px; }
+  .bazi-track-actions button { width: 35px; height: 35px; }
+  .bazi-module { padding-top: 8px; }
+  .bazi-luck-title { gap: 5px; }
+  .bazi-luck-title span { flex: 1; }
+  .bazi-period-track { grid-auto-columns: minmax(69px,1fr); }
+  .bazi-timing-notes, .bazi-evidence, .bazi-relation-grid { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .bazi-element-row { grid-template-columns: 130px 1fr 34px; }
+  .bazi-curve-list { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .bazi-curve-chart text { font-size: 17px; }
+}
+@container bazi (max-width: 745px) {
+  .bazi-table-wrap { --label: 40px; --glyph: 27px; }
+  .bazi-hidden-rows th span { display: block; margin: 2px 0 0; color: var(--tx-1); font-weight: 600; }
+  .bazi-hidden-rows tr:not(:first-child) th span { display: none; }
+  .bazi-glyph { gap: 2px; }
+}
+@container bazi (max-width: 570px) {
+  .bazi-table-wrap { --label: 36px; --glyph: 25px; --mark: 12px; --base: 12px; }
+  .bazi-table-wrap:not([data-count="4"]) .bazi-glyph { flex-direction: column; gap: 1px; padding: 3px 0; }
+  .bazi-curve-tabs button { font-size: 12px; }
+  .bazi-hidden-stem { gap: 1px; }
+  .bazi-hidden-stem b { font-size: 14px; }
+  .bazi-observe { gap: 8px; }
+  .bazi-observe > div { flex: 1 0 160px; }
+  .bazi-observe > div:first-child { flex-basis: 196px; }
+  .bazi-observe-actions { margin-left: auto; }
+}
+@container bazi (max-width: 426px) {
+  .bazi-table-wrap { --label: 32px; }
+  .bazi-table-wrap:is([data-count="8"],[data-count="9"]) { --mark: 11px; --base: 11px; }
+  .bazi-table-wrap:is([data-count="8"],[data-count="9"]) .bazi-hidden-stem { flex-direction: column; gap: 0; padding: 2px 0; }
+  .bazi-table-wrap:is([data-count="8"],[data-count="9"]) .bazi-secondary-rows td { font: 11px/1.25 var(--font-kai); }
+  .bazi-table-wrap:is([data-count="8"],[data-count="9"]) :is(th,td) { line-break: anywhere; }
+  .bazi-hidden-rows th, .bazi-secondary-rows th { font-size: 11px; }
+}
+@container bazi (max-width: 359px) {
+  .bazi-table-wrap[data-count="9"] [data-field="naYin"] span {
+    display: inline-block; writing-mode: vertical-rl; white-space: nowrap; margin-block: 2px; vertical-align: middle;
+  }
+}
+@container bazi (max-width: 330px) {
+  .bazi-table-wrap { --label: 29px; --base: 11px; --mark: 11px; --glyph: 23px; }
+  .bazi-table-wrap[data-count="7"] .bazi-hidden-stem { flex-direction: column; padding: 2px 0; gap: 0; }
+  .bazi-elements-legend { gap: 5px; }
+  .bazi-context-row { gap: 3px 7px; font-size: 11px; }
+  .bazi-auxiliary-controls label { font-size: 12px; }
+  .bazi-auxiliary-controls input { width: 14px; height: 14px; }
+  .bazi-periods .bazi-luck-title > span { font-size: 11px; }
+}
+@media print {
+  .bazi-workbench { display: block; height: auto; }
+  .bazi-main-panel { overflow: visible; padding: 0; }
+  .bazi-ai-wide, .bazi-auxiliary-controls, .bazi-observe, .bazi-track-actions, .bazi-module-nav { display: none !important; }
+  .bazi-period-track { grid-auto-columns: 1fr; overflow: visible; }
+  .bazi-periods { break-inside: avoid; }
+}

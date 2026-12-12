@@ -1,40 +1,42 @@
 'use client';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import type { ZiweiChart } from '@/lib/ziwei/types';
 import { detectPatterns } from '@/lib/ziwei/patterns';
 
 const LevelStyle = {
-  excellent: { dot: 'bg-amber-400', label: 'text-amber-500', badge: 'text-amber-500 bg-amber-500/10 border-amber-500/25' },
+  excellent: { dot: 'bg-cyan-400', label: 'text-cyan-500', badge: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/25' },
   good:      { dot: 'bg-sky-400',   label: 'text-sky-500',   badge: 'text-sky-500 bg-sky-500/10 border-sky-500/25' },
   neutral:   { dot: 'bg-slate-400', label: 'text-slate-400', badge: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
-  caution:   { dot: 'bg-orange-500', label: 'text-orange-500', badge: 'text-orange-500 bg-orange-500/10 border-orange-500/25' },
+  caution:   { dot: 'bg-rose-500', label: 'text-rose-500', badge: 'text-rose-500 bg-rose-500/10 border-rose-500/25' },
 };
 
 export default function PatternsCard({ chart }: { chart: ZiweiChart }) {
-  const patterns = detectPatterns(chart);
+  const patterns = chart.birthInfo.unknownTime ? [] : detectPatterns(chart);
+  const [expanded, setExpanded] = useState(false);
   if (patterns.length === 0) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      className="card-glass rounded-xl p-4 mb-4"
-    >
-      <div className="text-[10px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
-        <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◉</span>
-        格局识别（严格古书条件）
-        <span className="text-[9px] ml-auto" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{patterns.length}个</span>
-      </div>
-      <div className="space-y-2">
+    <div className="chart-pattern-card card-glass rounded-xl mb-4">
+      <button
+        type="button"
+        className="chart-pattern-toggle"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(value => !value)}
+      >
+        <span aria-hidden="true" style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◉</span>
+        <span>
+          <strong>组合与格局索引</strong>
+          <small>{patterns.slice(0, 2).map(pattern => pattern.name).join(' · ')}</small>
+        </span>
+        <em>{patterns.length}条</em>
+        <i aria-hidden="true">⌄</i>
+      </button>
+      {expanded && <div className="chart-pattern-list space-y-2">
         {patterns.map((p, i) => {
           const st = LevelStyle[p.level];
           return (
-            <motion.div
+            <div
               key={`${p.name}-${i}`}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: i * 0.04 }}
               className="card-inner rounded-lg p-3"
             >
               <div className="flex items-center gap-2 mb-1.5">
@@ -57,21 +59,21 @@ export default function PatternsCard({ chart }: { chart: ZiweiChart }) {
                 <div className="mt-2 pl-3.5 space-y-0.5">
                   {p.conditions.required.length > 0 && (
                     <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                      <span className="font-medium" style={{ color: 'var(--t-gold)' }}>必须</span>
+                      <span className="font-medium" style={{ color: 'var(--t-gold)' }}>已满足</span>
                       <span style={{ opacity: 0.6 }}> · </span>
                       {p.conditions.required.join('、')}
                     </div>
                   )}
                   {p.conditions.bonus && p.conditions.bonus.length > 0 && (
                     <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                      <span className="font-medium text-emerald-500">加分</span>
+                      <span className="font-medium text-emerald-500">增强线索</span>
                       <span style={{ opacity: 0.6 }}> · </span>
                       {p.conditions.bonus.join('、')}
                     </div>
                   )}
                   {p.conditions.breaking && p.conditions.breaking.length > 0 && (
                     <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                      <span className="font-medium text-orange-500">破格</span>
+                      <span className="font-medium text-rose-500">减力线索</span>
                       <span style={{ opacity: 0.6 }}> · </span>
                       {p.conditions.breaking.join('、')}
                     </div>
@@ -79,15 +81,17 @@ export default function PatternsCard({ chart }: { chart: ZiweiChart }) {
                 </div>
               )}
 
+              {p.boundary && <p className="text-[9px] mt-2 pl-3.5 leading-relaxed" style={{ color: 'var(--t-faint)' }}>{p.boundary}</p>}
               {p.source && (
-                <div className="text-[9px] mt-1.5 pl-3.5" style={{ color: 'var(--t-faint)', opacity: 0.5 }}>
-                  出处 · {p.source}
+                <div className="text-[9px] mt-1.5 pl-3.5" style={{ color: 'var(--t-faint)' }}>
+                  {p.sourceStatus} · {p.source}
+                  {p.sourceUrl && <a href={p.sourceUrl} target="_blank" rel="noreferrer" className="ml-1" style={{ color: 'var(--t-accent)' }}>核对 ↗</a>}
                 </div>
               )}
-            </motion.div>
+            </div>
           );
         })}
-      </div>
-    </motion.div>
+      </div>}
+    </div>
   );
 }

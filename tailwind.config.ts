@@ -9,23 +9,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // 2.0 设计系统色
+        // 冷月玄观设计系统色
         bg: {
-          0: "#FAFAF9",
-          1: "#F4F3EF",
-          2: "#ECEAE4",
-          inv: "#0D0D0B",
+          0: "#EEF4F5",
+          1: "#DFE9EB",
+          2: "#C8D7DA",
+          inv: "#071015",
         },
         tx: {
-          0: "#0D0D0B",
-          1: "#1A1A18",
-          2: "#4A4A45",
-          3: "#8A8A82",
-          inv: "#F0EDE8",
+          0: "#102027",
+          1: "#1B3038",
+          2: "#405760",
+          3: "#6E8389",
+          inv: "#E7F3F4",
         },
         ac: {
-          DEFAULT: "#B8922A",
-          dim: "#7A5F1A",
+          DEFAULT: "#2F7188",
+          dim: "#174D63",
         },
         // 四化语义色
         lu:   "#2D7A4A",
@@ -38,10 +38,10 @@ const config: Config = {
         mono: ["var(--font-mono)"],
       },
       boxShadow: {
-        xs: "0 1px 2px rgba(0,0,0,0.05)",
-        sm: "0 2px 8px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04)",
-        md: "0 4px 20px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.05)",
-        lg: "0 12px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.06)",
+        xs: "0 1px 2px rgba(16,48,60,0.05)",
+        sm: "0 2px 8px rgba(16,48,60,0.07), 0 1px 3px rgba(16,48,60,0.05)",
+        md: "0 4px 20px rgba(16,48,60,0.09), 0 2px 6px rgba(16,48,60,0.06)",
+        lg: "0 12px 40px rgba(16,48,60,0.12), 0 4px 12px rgba(16,48,60,0.07)",
       },
       borderRadius: {
         xs: "4px",

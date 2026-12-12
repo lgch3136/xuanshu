@@ -9,33 +9,36 @@
 
 import type { MetadataRoute } from 'next';
 import { ALL_BOOKS } from '@/lib/classics';
+import { getAllBaziClassicSources } from '@/lib/bazi/classics';
 import { getAllKnowledgeRoutes } from '@/lib/seo/knowledge';
-
-const BASE_URL = 'https://wdyziweidoushu666.com';
+import { getSiteUrl } from '@/lib/shared/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastmod = new Date('2026-04-28');
+  const baseUrl = getSiteUrl();
+  const lastmod = new Date('2026-07-13');
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: BASE_URL, priority: 1.0, changeFrequency: 'weekly', lastModified: lastmod },
-    { url: `${BASE_URL}/chart`, priority: 0.95, changeFrequency: 'weekly', lastModified: lastmod },
-    { url: `${BASE_URL}/heming`, priority: 0.7, changeFrequency: 'weekly', lastModified: lastmod },
-    { url: `${BASE_URL}/library`, priority: 0.85, changeFrequency: 'weekly', lastModified: lastmod },
-    { url: `${BASE_URL}/knowledge`, priority: 0.9, changeFrequency: 'weekly', lastModified: lastmod },
-    { url: `${BASE_URL}/terms`, priority: 0.3, changeFrequency: 'monthly', lastModified: lastmod },
-    { url: `${BASE_URL}/privacy`, priority: 0.3, changeFrequency: 'monthly', lastModified: lastmod },
+    { url: baseUrl, priority: 1.0, changeFrequency: 'weekly', lastModified: lastmod },
+    { url: `${baseUrl}/chart`, priority: 0.95, changeFrequency: 'weekly', lastModified: lastmod },
+    { url: `${baseUrl}/heming`, priority: 0.7, changeFrequency: 'weekly', lastModified: lastmod },
+    { url: `${baseUrl}/library`, priority: 0.85, changeFrequency: 'weekly', lastModified: lastmod },
+    { url: `${baseUrl}/knowledge`, priority: 0.9, changeFrequency: 'weekly', lastModified: lastmod },
+    { url: `${baseUrl}/methodology`, priority: 0.8, changeFrequency: 'monthly', lastModified: lastmod },
+    { url: `${baseUrl}/references`, priority: 0.75, changeFrequency: 'monthly', lastModified: lastmod },
+    { url: `${baseUrl}/terms`, priority: 0.3, changeFrequency: 'monthly', lastModified: lastmod },
+    { url: `${baseUrl}/privacy`, priority: 0.3, changeFrequency: 'monthly', lastModified: lastmod },
   ];
 
   // 古籍页
   const libraryPages: MetadataRoute.Sitemap = ALL_BOOKS.flatMap(book => {
     const bookHome: MetadataRoute.Sitemap[number] = {
-      url: `${BASE_URL}/library/${book.slug}`,
+      url: `${baseUrl}/library/${book.slug}`,
       priority: 0.75,
       changeFrequency: 'monthly',
       lastModified: lastmod,
     };
     const chapters: MetadataRoute.Sitemap = book.chapters.map((_, i) => ({
-      url: `${BASE_URL}/library/${book.slug}/${i}`,
+      url: `${baseUrl}/library/${book.slug}/${i}`,
       priority: 0.7,
       changeFrequency: 'monthly',
       lastModified: lastmod,
@@ -43,13 +46,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [bookHome, ...chapters];
   });
 
+  const baziLibraryPages: MetadataRoute.Sitemap = getAllBaziClassicSources().map(source => ({
+    url: `${baseUrl}/library/bazi/${encodeURIComponent(source.source)}`,
+    priority: 0.72,
+    changeFrequency: 'monthly',
+    lastModified: lastmod,
+  }));
+
   // 知识库 14×13
   const knowledgePages: MetadataRoute.Sitemap = getAllKnowledgeRoutes().map(({ slug, topic }) => ({
-    url: `${BASE_URL}/knowledge/${slug}/${topic}`,
+    url: `${baseUrl}/knowledge/${slug}/${topic}`,
     priority: 0.7,
     changeFrequency: 'monthly',
     lastModified: lastmod,
   }));
 
-  return [...staticPages, ...libraryPages, ...knowledgePages];
+  return [...staticPages, ...libraryPages, ...baziLibraryPages, ...knowledgePages];
 }

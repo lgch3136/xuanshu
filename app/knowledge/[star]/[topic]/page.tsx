@@ -5,7 +5,7 @@
  * 每页含完整的 STAR_DB 4 段论断（一句话定调/核心论断/命盘依据/经典出处）
  *
  * SEO 要点：
- *  - title 含主关键词（如"紫微入命宫·倪海夏体系详解"）
+ *  - title 包含星曜和宫位
  *  - description 用 dingdiao（一句话定调）
  *  - JSON-LD Article 结构化数据
  *  - 内链：同主星其他 12 宫 + 同宫其他 13 主星
@@ -14,6 +14,7 @@
 
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getSiteUrl } from '@/lib/shared/site-url';
 import type { TopicKey } from '@/lib/ziwei/db-analysis';
 import {
   ALL_STARS,
@@ -24,6 +25,8 @@ import {
   STAR_TO_SLUG,
   SLUG_TO_STAR,
 } from '@/lib/seo/knowledge';
+
+const SITE_URL = getSiteUrl();
 
 // 允许动态参数：如果某个 star/topic 组合不在 generateStaticParams 列表中
 // 也允许运行时按需渲染，避免中文 URL 编码问题导致 404
@@ -42,9 +45,9 @@ export async function generateMetadata({ params }: { params: Promise<{ star: str
   const data = getKnowledge(star, topic as TopicKey);
   if (!data.exists) return {};
 
-  const title = `${star}入${data.palaceName}宫 · ${data.topicLabel} · 倪海夏体系详解`;
+  const title = `${star}入${data.palaceName}宫 · ${data.topicLabel} · 紫微结构资料`;
   const description = data.parsed.dingdiao
-    || `${star}入${data.palaceName}宫的紫微斗数解读 — 基于倪海夏《天纪》体系与古籍《紫微斗数全集》《骨髓赋》。`;
+    || `${star}入${data.palaceName}宫的紫微斗数结构资料，整理盘面依据与古籍来源线索。`;
 
   return {
     title,
@@ -53,15 +56,15 @@ export async function generateMetadata({ params }: { params: Promise<{ star: str
       title,
       description,
       type: 'article',
-      url: `https://wdyziweidoushu666.com/knowledge/${slug}/${topic}`,
+      url: `${SITE_URL}/knowledge/${slug}/${topic}`,
     },
     alternates: {
-      canonical: `https://wdyziweidoushu666.com/knowledge/${slug}/${topic}`,
+      canonical: `${SITE_URL}/knowledge/${slug}/${topic}`,
     },
     keywords: [
-      '紫微斗数', '倪海夏', star, data.palaceName, data.topicLabel,
+      '紫微斗数', star, data.palaceName, data.topicLabel,
       `${star}${data.palaceName}`, `${star}入${data.palaceName}`,
-      `紫微斗数 ${star}`, '倪海厦紫微斗数', '紫微斗数全集',
+      `紫微斗数 ${star}`, '紫微斗数资料', '紫微斗数全书',
     ],
   };
 }
@@ -84,31 +87,31 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
     '@type': 'Article',
     headline: `${star}入${data.palaceName}宫 · ${data.topicLabel}`,
     description: data.parsed.dingdiao,
-    author: { '@type': 'Organization', name: '紫微研究 · 倪海夏正宗' },
+    author: { '@type': 'Organization', name: '玄枢命理研究' },
     publisher: {
       '@type': 'Organization',
-      name: '紫微研究',
-      url: 'https://wdyziweidoushu666.com',
+      name: '玄枢命理研究',
+      url: SITE_URL,
     },
     datePublished: '2026-04-28',
     dateModified: '2026-04-28',
-    mainEntityOfPage: `https://wdyziweidoushu666.com/knowledge/${slug}/${topic}`,
-    articleSection: '紫微斗数 · 倪海夏体系',
+    mainEntityOfPage: `${SITE_URL}/knowledge/${slug}/${topic}`,
+    articleSection: '紫微斗数 · 结构资料',
     keywords: [`紫微斗数`, star, data.palaceName, data.topicLabel].join(', '),
   };
 
   return (
-    <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }}>
+    <main className="mystic-page" style={{ minHeight: '100vh' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* 顶栏 */}
       <div className="px-6 py-4 flex items-center justify-between"
-        style={{ borderBottom: '1px solid rgba(184,146,42,0.15)', background: 'var(--bg-page)' }}>
+        style={{ borderBottom: '1px solid rgba(47,113,136,0.18)', background: 'color-mix(in srgb, var(--bg-page) 86%, transparent)', backdropFilter: 'blur(18px)' }}>
         <Link href="/" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.3em', textDecoration: 'none' }}>
           ← 首页
         </Link>
         <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.2em' }}>
-          倪师方法论 · 知识库
+          紫微资料 · 知识库
         </div>
         <Link href="/chart" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.2em', textDecoration: 'none' }}>
           起盘 →
@@ -130,7 +133,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
         {/* 标题区 */}
         <header style={{ marginBottom: '36px' }}>
           <div style={{ fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.25em', marginBottom: '8px' }}>
-            {data.topicLabel} · 倪海夏体系详解
+            {data.topicLabel} · 紫微结构资料
           </div>
           <h1 style={{ fontSize: 'clamp(28px, 5vw, 44px)', fontWeight: 700, color: 'var(--tx-0)', letterSpacing: '0.1em', lineHeight: 1.2 }}>
             {star}入{data.palaceName}宫
@@ -144,7 +147,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
 
         {/* 内容 4 段 */}
         {data.parsed.dingdiao && (
-          <Section title="一句话定调" gradient>
+          <Section title="结构摘要" gradient>
             <p style={{ fontSize: '17px', color: 'var(--tx-0)', lineHeight: 1.9, fontWeight: 500, letterSpacing: '0.04em' }}>
               {data.parsed.dingdiao}
             </p>
@@ -152,7 +155,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
         )}
 
         {data.parsed.lundian && (
-          <Section title="核心论断">
+          <Section title="结构说明">
             <div style={{ fontSize: '15px', color: 'var(--tx-0)', lineHeight: 2, letterSpacing: '0.02em', whiteSpace: 'pre-wrap' }}>
               {data.parsed.lundian}
             </div>
@@ -168,7 +171,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
         )}
 
         {data.parsed.chuchu && (
-          <Section title="经典出处" minimal>
+          <Section title="资料身份与来源线索" minimal>
             <div style={{ fontSize: '13px', color: 'var(--tx-2)', lineHeight: 2, letterSpacing: '0.02em', whiteSpace: 'pre-wrap' }}>
               {data.parsed.chuchu}
             </div>
@@ -179,28 +182,28 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
         <div style={{
           margin: '40px 0 30px',
           padding: '24px',
-          background: 'linear-gradient(135deg, rgba(212,169,72,0.15) 0%, rgba(184,146,42,0.06) 100%)',
-          borderRadius: '14px',
-          border: '1px solid rgba(184,146,42,0.3)',
+          background: 'linear-gradient(135deg, rgba(130,200,220,0.16) 0%, rgba(47,113,136,0.06) 100%)',
+          borderRadius: '8px',
+          border: '1px solid rgba(47,113,136,0.22)',
           textAlign: 'center',
         }}>
           <div style={{ fontSize: '14px', color: 'var(--tx-0)', fontWeight: 600, letterSpacing: '0.1em', marginBottom: '6px' }}>
             想看你自己命盘的{data.topicLabel}？
           </div>
           <div style={{ fontSize: '12px', color: 'var(--tx-2)', marginBottom: '16px' }}>
-            输入生辰起盘 · 倪师正宗解读 · AI 答疑伴学
+            输入生辰起盘 · 联看宫位结构 · 可继续智能追问
           </div>
           <Link href="/chart" style={{
             display: 'inline-block',
             padding: '12px 28px',
-            background: 'linear-gradient(135deg, #d4a948 0%, #b8922a 100%)',
-            color: 'white',
-            borderRadius: '999px',
+            background: 'linear-gradient(135deg, var(--ac), var(--ac-dim))',
+            color: 'var(--tx-inv)',
+            borderRadius: '8px',
             fontSize: '14px',
             fontWeight: 600,
             letterSpacing: '0.15em',
             textDecoration: 'none',
-            boxShadow: '0 4px 12px rgba(184,146,42,0.3)',
+            boxShadow: '0 18px 42px rgba(47,113,136,0.20)',
           }}>
             立即起盘 →
           </Link>
@@ -219,8 +222,8 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
                     fontSize: '12px',
                     padding: '6px 12px',
                     background: 'var(--bg-card)',
-                    border: '1px solid rgba(184,146,42,0.25)',
-                    borderRadius: '999px',
+                    border: '1px solid rgba(47,113,136,0.18)',
+                    borderRadius: '8px',
                     color: 'var(--tx-2)',
                     textDecoration: 'none',
                   }}
@@ -243,8 +246,8 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
                   fontSize: '12px',
                   padding: '6px 12px',
                   background: 'var(--bg-card)',
-                  border: '1px solid rgba(184,146,42,0.25)',
-                  borderRadius: '999px',
+                  border: '1px solid rgba(47,113,136,0.18)',
+                  borderRadius: '8px',
                   color: 'var(--tx-2)',
                   textDecoration: 'none',
                 }}
@@ -259,26 +262,26 @@ export default async function KnowledgePage({ params }: { params: Promise<{ star
         <div style={{
           marginTop: '40px',
           padding: '16px 20px',
-          background: 'rgba(184,146,42,0.04)',
-          border: '1px dashed rgba(184,146,42,0.25)',
-          borderRadius: '10px',
+          background: 'rgba(47,113,136,0.06)',
+          border: '1px dashed rgba(47,113,136,0.22)',
+          borderRadius: '8px',
           textAlign: 'center',
         }}>
           <div style={{ fontSize: '11px', color: 'var(--ac-dim)', letterSpacing: '0.15em', marginBottom: '6px' }}>
-            想读原典？
+            想核对出处？
           </div>
           <Link href="/library" style={{ fontSize: '13px', color: 'var(--ac)', fontWeight: 500, letterSpacing: '0.1em', textDecoration: 'none' }}>
-            📜 查阅古籍原典库 — 紫微斗数全集 / 全书 / 骨髓赋 →
+            查阅资料库 — 原文短摘 / 编校摘要 / 版本状态 →
           </Link>
         </div>
       </article>
 
       {/* 页脚 */}
-      <footer style={{ borderTop: '1px solid rgba(184,146,42,0.15)', padding: '20px 24px', textAlign: 'center', fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.1em' }}>
-        <div style={{ marginBottom: '6px' }}>紫微研究 · 基于倪海夏正宗体系 · 仅供学习参考</div>
+      <footer style={{ borderTop: '1px solid rgba(47,113,136,0.18)', padding: '20px 24px', textAlign: 'center', fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.1em' }}>
+        <div style={{ marginBottom: '6px' }}>玄枢 · 紫微结构资料整理 · 仅供学习参考</div>
         <div style={{ opacity: 0.85 }}>本平台不构成任何医疗、投资、法律或重大决策建议</div>
       </footer>
-    </div>
+    </main>
   );
 }
 
@@ -300,10 +303,10 @@ function Section({ title, children, gradient, minimal }: { title: string; childr
       </h2>
       <div style={{
         background: gradient
-          ? 'linear-gradient(135deg, rgba(212,169,72,0.12) 0%, rgba(184,146,42,0.04) 100%)'
-          : 'white',
-        border: '1px solid rgba(184,146,42,0.15)',
-        borderRadius: '10px',
+          ? 'linear-gradient(135deg, rgba(130,200,220,0.14) 0%, rgba(47,113,136,0.05) 100%)'
+          : 'var(--bg-card)',
+        border: '1px solid rgba(47,113,136,0.15)',
+        borderRadius: '8px',
         padding: minimal ? '14px 18px' : '20px 22px',
       }}>
         {children}

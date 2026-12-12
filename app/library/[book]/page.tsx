@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ book: str
   const book = getBookBySlug(slug);
   if (!book) return {};
   return {
-    title: `《${book.title}》· ${book.dynasty} · 紫微斗数古籍原典库`,
+    title: `《${book.title}》· ${book.dynasty} · 紫微斗数资料库`,
     description: book.intro,
   };
 }
@@ -26,9 +26,9 @@ export default async function BookPage({ params }: { params: Promise<{ book: str
   if (!book) notFound();
 
   return (
-    <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }}>
+    <main className="mystic-page" style={{ minHeight: '100vh' }}>
       <div className="px-6 py-4 flex items-center justify-between"
-        style={{ borderBottom: '1px solid rgba(184,146,42,0.15)', background: 'var(--bg-page)' }}>
+        style={{ borderBottom: '1px solid rgba(47,113,136,0.18)', background: 'color-mix(in srgb, var(--bg-page) 86%, transparent)', backdropFilter: 'blur(18px)' }}>
         <Link href="/library" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.3em', textDecoration: 'none' }}>
           ← 古籍库
         </Link>
@@ -52,11 +52,20 @@ export default async function BookPage({ params }: { params: Promise<{ book: str
           <p style={{ fontSize: '13px', color: 'var(--tx-2)', lineHeight: 1.8, maxWidth: '500px', margin: '0 auto' }}>
             {book.intro}
           </p>
+          <div style={{ maxWidth: '620px', margin: '20px auto 0', padding: '14px 16px', border: '1px solid rgba(47,113,136,0.16)', borderRadius: '8px', background: 'rgba(47,113,136,0.05)', textAlign: 'left' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+              {[book.contentStatus, book.edition].map(label => (
+                <span key={label} style={{ padding: '3px 7px', borderRadius: '4px', background: 'rgba(47,113,136,0.08)', color: 'var(--ac)', fontSize: '10px' }}>{label}</span>
+              ))}
+            </div>
+            <p style={{ margin: 0, color: 'var(--tx-2)', fontSize: '12px', lineHeight: 1.7 }}>{book.reliability}</p>
+            <a href={book.sourceUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '8px', color: 'var(--ac)', fontSize: '11px', textDecoration: 'none' }}>核对篇目来源 ↗</a>
+          </div>
         </div>
 
         {/* 章节目录 */}
-        <div style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid rgba(184,146,42,0.2)', overflow: 'hidden' }}>
-          <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(184,146,42,0.15)', fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.3em' }}>
+        <div style={{ background: 'var(--bg-card)', borderRadius: '14px', border: '1px solid rgba(47,113,136,0.18)', overflow: 'hidden', boxShadow: '0 18px 48px rgba(16,48,60,0.08)' }}>
+          <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(47,113,136,0.15)', fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.3em' }}>
             CHAPTERS · 章节目录
           </div>
           {book.chapters.map((chapter, i) => (
@@ -68,12 +77,12 @@ export default async function BookPage({ params }: { params: Promise<{ book: str
                 alignItems: 'baseline',
                 gap: '14px',
                 padding: '14px 20px',
-                borderBottom: i === book.chapters.length - 1 ? 'none' : '1px dashed rgba(184,146,42,0.15)',
+                borderBottom: i === book.chapters.length - 1 ? 'none' : '1px dashed rgba(47,113,136,0.15)',
                 textDecoration: 'none',
                 color: 'inherit',
                 transition: 'background 0.15s',
               }}
-              className="hover:bg-amber-50"
+              className="library-row-link"
             >
               <div style={{ fontSize: '12px', color: 'var(--ac)', fontWeight: 600, minWidth: '40px', letterSpacing: '0.1em' }}>
                 {String(i + 1).padStart(2, '0')}
@@ -96,6 +105,6 @@ export default async function BookPage({ params }: { params: Promise<{ book: str
           ))}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

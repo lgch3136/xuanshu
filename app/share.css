@@ -1,0 +1,116 @@
+.share-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+  background: rgba(7, 16, 21, 0.64);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .share-overlay { animation: share-reveal 160ms ease-out; }
+  @keyframes share-reveal { from { opacity: 0; } to { opacity: 1; } }
+}
+
+.share-dialog {
+  width: min(100%, 720px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px 20px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--tx-0);
+  box-shadow: 0 24px 70px rgba(7, 16, 21, 0.34);
+}
+
+.share-heading, .share-name, .share-actions, .share-dialog button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-heading { justify-content: space-between; }
+.share-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.share-dialog p, .share-manual { color: var(--tx-2); font-size: 14px; line-height: 1.6; margin: 6px 0 0; }
+.share-dialog p[role="alert"] { color: var(--seal); }
+.share-name { min-height: 44px; cursor: pointer; font-size: 14px; }
+.share-name input { width: 17px; height: 17px; accent-color: var(--ac); }
+.share-dialog button {
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tx-1);
+  cursor: pointer;
+}
+.share-heading button { width: 44px; border: none; }
+.share-actions { margin-top: 16px; flex-wrap: wrap; }
+.share-actions button {
+  flex: 1 1 130px;
+  padding: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--ac-bdr);
+  color: var(--ac);
+}
+.share-actions button:last-child { background: var(--ac); border-color: var(--ac); color: var(--tx-inv); }
+.share-dialog button:disabled { opacity: 0.65; cursor: wait; }
+.share-dialog button:hover:not(:disabled) { background: var(--ac-bg); color: var(--ac-dim); }
+.share-dialog :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.share-manual { display: block; margin-top: 14px; }
+.share-manual textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 6px;
+  color: var(--tx-0);
+  background: var(--bg-page);
+  border: 1px solid var(--bdr-med);
+  resize: vertical;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  user-select: text;
+}
+
+/* Only the preview is scaled. The exported image keeps a 680 x 420 light canvas. */
+.share-preview { margin-top: 10px; aspect-ratio: 680 / 420; overflow: hidden; border-radius: 8px; }
+.share-preview [data-share-card] {
+  transform: scale(var(--share-scale, 1));
+  transform-origin: top left;
+  color: #102027;
+  line-height: 1.4;
+}
+.share-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; }
+.share-pillar {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid #b4ced3;
+  border-radius: 6px;
+  text-align: center;
+  padding: 14px 0;
+  display: grid;
+  grid-template-rows: auto 1fr 1fr auto;
+  align-items: center;
+  color: #405760;
+  font-size: 16px;
+}
+.share-pillar strong { font-size: 44px; line-height: 1; color: #174d63; }
+.share-pillar .share-pending { grid-row: 2 / 4; font-size: 21px; color: #685662; }
+.share-observation, .share-timing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  font-size: 16px;
+  gap: 16px;
+}
+.share-observation { margin-top: 12px; color: #405760; }
+.share-timing { background: #eff6f5; color: #174d63; border-radius: 6px; }
+
+@media (max-width: 480px) {
+  .share-dialog { padding: 6px 12px 14px; }
+  .share-actions button { flex-basis: 120px; gap: 5px; }
+}

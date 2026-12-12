@@ -182,7 +182,7 @@ export default function ScrollIntro({ onComplete, skipLabel = '跳 过' }: Scrol
                   whiteSpace: 'nowrap',
                   opacity: 0.85,
                 }}>
-                  倪海夏《天纪》正宗体系
+                  三 合 排 盘 · 口 径 公 开
                 </div>
 
                 {/* 朱砂方印 */}

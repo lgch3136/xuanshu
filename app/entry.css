@@ -1,0 +1,178 @@
+/* Shared birth editor, including the two side-by-side comparison forms. */
+.birth-editor {
+  container-type: inline-size;
+  display: grid; min-width: 0; gap: 18px; padding: 22px;
+  border: 1px solid var(--bdr); border-radius: 8px;
+  background: var(--bg-card); color: var(--tx-1);
+  font: 14px/1.5 var(--font-ui);
+}
+.birth-editor > *, .birth-person > * { min-width: 0; }
+.birth-editor :where(input,select,button) { letter-spacing: 0; font-family: inherit; }
+.birth-editor :where(input:not([type="radio"]),select) {
+  box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 44px;
+  border: 1px solid var(--bdr-med); border-radius: 6px; padding: 6px 11px;
+  background: var(--bg-card); color: var(--tx-0); line-height: 1.4; font-size: 15px;
+}
+.birth-editor input::placeholder { color: var(--tx-3); opacity: 1; }
+.birth-editor select:disabled { background: var(--bg-0); color: var(--tx-3); opacity: 1; }
+.birth-editor input[type="number"] { appearance: textfield; font-variant-numeric: tabular-nums; }
+.birth-editor input::-webkit-inner-spin-button, .birth-editor input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.birth-editor :where(input,button,select):focus-visible, .birth-methods:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.birth-editor :where(input,select)[aria-invalid="true"] { border-color: var(--seal); }
+.birth-error { color: var(--seal); font-size: 13px; margin: 6px 0 0; }
+.birth-label { display: flex; align-items: baseline; gap: 9px; color: var(--tx-1); font-size: 14px; font-weight: 550; margin-bottom: 6px; }
+.birth-label small, .birth-note { color: var(--tx-2); font: 12px/1.6 var(--font-ui); }
+.birth-person, .birth-location, .birth-clock, .birth-calendar, .birth-branches { display: grid; gap: 10px; }
+.birth-person { grid-template-columns: minmax(0,1fr) minmax(138px,33%); }
+.birth-calendar { grid-template-columns: minmax(0,1.26fr) repeat(2,minmax(0,1fr)); }
+.birth-location { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.birth-sex, .birth-methods, .workspace-segment { display: flex; align-items: stretch; padding: 3px; gap: 3px; background: var(--bg-1); border: 1px solid var(--bdr); border-radius: 7px; }
+.birth-sex label, .birth-methods button, .workspace-segment button {
+  display: flex; min-width: 0; align-items: center; justify-content: center; flex: 1; min-height: 36px;
+  background: transparent; color: var(--tx-2); border: 1px solid transparent; border-radius: 5px;
+  cursor: pointer; font-size: 14px; padding: 4px 6px;
+}
+.workspace-segment button { white-space: nowrap; padding-inline: 14px; }
+.birth-sex label { gap: 6px; }
+.birth-sex input { accent-color: var(--ac); width: 15px; height: 15px; cursor: pointer; }
+.birth-sex label:has(:checked), .birth-methods button[aria-pressed="true"], .workspace-segment button[aria-pressed="true"] {
+  background: var(--bg-card); color: var(--ac-dim); border-color: var(--bdr); box-shadow: 0 1px 3px #19384012; font-weight: 600;
+}
+.birth-clock { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; margin-top: 9px; }
+.birth-clock label { min-width: 0; position: relative; }
+.birth-clock label span { position: absolute; top: 50%; right: 13px; transform: translateY(-50%); color: var(--tx-2); pointer-events: none; }
+.birth-clock input { padding-right: 36px; }
+.birth-branches { grid-template-columns: repeat(6,minmax(0,1fr)); margin-top: 9px; gap: 5px; }
+.birth-branches button { cursor: pointer; padding: 5px 0; min-width: 0; background: var(--bg-card); border: 1px solid var(--bdr-med); border-radius: 5px; }
+.birth-branches b, .birth-branches small { display: block; }
+.birth-branches b { font: 17px/1.4 var(--font-kai); }
+.birth-branches small { font: 11px/1.4 var(--font-ui); color: var(--tx-2); }
+.birth-branches button[aria-pressed="true"] { background: var(--ac-bg); border-color: var(--ac); color: var(--ac-dim); }
+.birth-note { margin: 6px 0 0; }
+.birth-note strong { color: var(--ac-dim); font-size: 14px; }
+.birth-submit {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px;
+  padding: 10px; border: 0; border-radius: 6px; background: var(--ac); color: var(--tx-inv);
+  font-size: 16px; font-weight: 550; cursor: pointer;
+}
+.birth-submit:not(:disabled):hover { background: var(--ac-dim); }
+.birth-submit:disabled { opacity: .65; cursor: progress; }
+@container (max-width: 408px) {
+  .birth-person { grid-template-columns: minmax(0, 1fr) 126px; }
+  .birth-editor :where(input:not([type="radio"]),select) { padding-inline: 7px; }
+  .birth-editor :where(.birth-clock) input { padding-right: 30px; }
+  .birth-branches { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .birth-methods button { padding-inline: 2px; font-size: 13px; }
+  .birth-person, .birth-calendar, .birth-location { gap: 7px; }
+}
+@container (max-width: 275px) {
+  .birth-person { grid-template-columns: minmax(0,1fr) 98px; }
+  .birth-sex label { padding-inline: 0; gap: 2px; }
+  .birth-methods button { font-size: 12px; }
+  .birth-label small { font-size: 11px; }
+}
+
+/* Occasions to start, resume or compare a chart share one workbench. */
+.home-content { width: min(1160px, calc(100% - 72px)); margin: 0 auto; }
+.home-grid { display: grid; grid-template-columns: minmax(0,0.97fr) minmax(0,1fr); align-items: start; gap: 48px; padding: 36px 0 28px; }
+.home-birth { padding: 24px 28px 18px; background: var(--bg-card); border: 1px solid var(--bdr); border-radius: 8px; box-shadow: var(--sh-sm); }
+.home-birth .birth-editor { padding: 0; background: transparent; border: 0; }
+.workspace-section-heading { display: flex; align-items: center; min-height: 40px; gap: 10px; justify-content: space-between; margin-bottom: 9px; color: var(--tx-0); }
+.workspace-section-heading h1, .workspace-section-heading h2 { margin: 0; font: 600 23px/1.4 var(--font-kai); }
+.workspace-section-heading h1 { font-size: 26px; }
+.home-birth .workspace-section-heading { margin-bottom: 18px; }
+.home-retention, .home-retention label, .home-retention a, .home-delete, .home-delete button, .home-manage {
+  display: flex; align-items: center; gap: 6px; color: var(--tx-2); font-size: 13px; cursor: pointer;
+}
+.home-retention { justify-content: space-between; margin-top: 7px; min-height: 36px; cursor: auto; }
+.home-retention input { width: 15px; height: 15px; accent-color: var(--ac); }
+.home-retention label, .home-retention a { min-height: 36px; }
+.home-retention a, .home-empty a, .home-resource-grid a, .recent-chart-links a { text-decoration: none; }
+.home-retention a:hover, .home-manage:hover, .home-empty a:hover, .recent-chart-links a:hover { color: var(--ac); text-decoration: underline; text-underline-offset: 4px; }
+.home-side { min-width: 0; display: grid; gap: 26px; }
+.home-almanac {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 7px;
+  background: #d4dfe6; color: #183745; min-height: 190px; display: flex; align-items: center;
+}
+.home-almanac img { object-fit: cover; object-position: center 58%; z-index: -1; opacity: .82; }
+.home-almanac > div { padding: 23px 28px; }
+.home-almanac strong { display: flex; align-items: center; gap: 10px; font: 600 30px/1.5 var(--font-kai); margin: 8px 0; }
+.home-almanac em { padding: 2px 5px; border: 1px solid #934052; border-radius: 3px; font: 16px var(--font-kai); color: #88354a; }
+.home-almanac time { font-size: 13px; }
+.home-almanac p { display: flex; align-items: center; margin: 0; font-size: 14px; }
+.home-almanac p span { display: inline-block; height: 12px; width: 1px; background: #6e8796; margin: 0 11px; }
+[data-theme="dark"] .home-almanac { color: #f5fcff; background: #05151e; }
+[data-theme="dark"] .home-almanac img { opacity: .28; }
+[data-theme="dark"] .home-almanac em { color: #ffcfda; border-color: currentColor; }
+.home-manage, .home-delete button { min-height: 38px; background: none; padding: 4px 2px; border: 0; }
+.home-delete { margin-left: auto; gap: 12px; flex-wrap: wrap; justify-content: end; }
+.home-delete button:last-child { color: var(--seal); min-width: 36px; justify-content: center; }
+.recent-chart-list { list-style: none; margin: 0; padding: 0; }
+.recent-chart-list > li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 68px; padding: 8px 0; border-bottom: 1px solid var(--bdr-med); }
+.recent-chart-mark { display: grid; width: 38px; height: 40px; place-items: center; border: 1px solid var(--ac-bdr); border-radius: 5px; color: var(--ac-dim); background: var(--ac-bg); font: 22px var(--font-kai); }
+.recent-chart-list strong { font-size: 15px; font-weight: 550; color: var(--tx-0); overflow-wrap: anywhere; }
+.recent-chart-list p { margin: 3px 0 0; font-size: 13px; color: var(--tx-2); overflow-wrap: anywhere; }
+.recent-chart-links { display: flex; gap: 10px; }
+.recent-chart-links a, .home-empty a { display: flex; align-items: center; gap: 4px; min-height: 40px; color: var(--ac-dim); font-size: 14px; }
+.home-empty { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-block: 1px solid var(--bdr-med); padding: 14px 0; font-size: 14px; color: var(--tx-2); }
+.home-resource-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.home-resource-grid a { display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 14px; border: 1px solid var(--bdr); border-radius: 6px; background: var(--bg-card); color: var(--ac); }
+.home-resource-grid a:hover { border-color: var(--ac-bdr); }
+.home-resource-grid a > svg:last-child { margin-left: auto; flex-shrink: 0; color: var(--tx-3); }
+.home-resource-grid strong, .home-resource-grid span { display: block; }
+.home-resource-grid strong { font-size: 15px; color: var(--tx-1); font-weight: 550; }
+.home-resource-grid span { margin-top: 4px; font-size: 12px; color: var(--tx-2); }
+
+@media (max-height: 775px) and (min-width: 761px) {
+  .home-grid { padding: 20px 0 17px; }
+  .home-birth { padding: 18px 24px 12px; }
+  .home-birth .birth-editor { gap: 13px; }
+  .home-birth .workspace-section-heading { margin-bottom: 14px; }
+  .home-almanac { min-height: 164px; }
+  .home-side { gap: 20px; }
+  .home-resource-grid a { min-height: 76px; }
+  .workspace-footer { padding: 13px 0; }
+}
+@media (max-width: 1080px) {
+  .home-content { width: calc(100% - 40px); }
+  .home-grid { gap: 24px; }
+  .home-birth { padding-inline: 18px; }
+  .home-resource-grid a > svg:last-child { display: none; }
+  .home-resource-grid a { gap: 9px; padding: 10px; }
+  .workspace-segment button { padding-inline: 8px; }
+  .home-retention { flex-wrap: wrap; }
+  .home-retention a, .home-retention label { font-size: 12px; }
+}
+@media (max-width: 890px) {
+  .home-resource-grid a { flex-wrap: wrap; }
+  .home-resource-grid a > svg { display: none; }
+  .home-almanac strong, .workspace-section-heading h1 { font-size: 22px; }
+  .recent-chart-links { gap: 6px; }
+}
+@media (max-width: 760px) {
+  .birth-editor { gap: 13px; padding: 14px; }
+  .birth-editor :where(input:not([type="radio"]),select) { font-size: 16px; }
+  .birth-methods button, .workspace-segment button { min-height: 38px; }
+  .home-content { width: calc(100% - 32px); }
+  .home-grid { grid-template-columns: minmax(0,1fr); gap: 16px; padding: 17px 0 20px; }
+  .home-birth { background: none; padding: 0; box-shadow: none; border: 0; }
+  .home-birth .workspace-section-heading { margin-bottom: 14px; }
+  .workspace-section-heading h1, .workspace-section-heading h2 { font-size: 21px; }
+  .workspace-segment button { font-size: 13px; }
+  .home-side { gap: 18px; }
+  .home-recent { order: -1; }
+  .home-almanac { min-height: 150px; }
+  .home-resource-grid a { flex-wrap: nowrap; }
+  .home-resource-grid a > svg:first-child { display: block; flex-shrink: 0; }
+  .home-resource-grid span { font-size: 11px; }
+  .home-empty { font-size: 13px; padding-block: 7px; }
+  .home-empty a { font-size: 13px; }
+}
+@media (max-width: 365px) {
+  .home-resource-grid a > svg:first-child { display: none; }
+  .recent-chart-list > li { gap: 6px; grid-template-columns: minmax(0,1fr) auto; }
+  .recent-chart-mark { display: none; }
+  .home-retention { gap: 2px; }
+  .home-almanac > div { padding-inline: 16px; }
+  .workspace-segment button { padding-inline: 5px; }
+}

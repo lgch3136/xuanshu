@@ -6,110 +6,158 @@
 
 import Link from 'next/link';
 import { ALL_BOOKS, TOTAL_PARAGRAPHS } from '@/lib/classics';
+import {
+  getAllBaziClassicEntries,
+  getAllBaziClassicPassages,
+  getAllBaziClassicSources,
+} from '@/lib/bazi/classics';
 import LibrarySearch from './LibrarySearch';
+import WorkspaceHeader from '@/components/WorkspaceHeader';
 
 export const metadata = {
-  title: '倪师方法论 · 古籍原典库 · 紫微斗数全集 / 全书 / 骨髓赋',
-  description: '紫微斗数权威古籍全文检索：《紫微斗数全集》《紫微斗数全书》《骨髓赋》倪海夏《天纪》引证来源',
+  title: '命理古籍资料库 · 紫微斗数与子平八字',
+  description: '紫微斗数与子平八字古籍资料检索，包含本地段落、原文短摘、编校摘要和可复核底本入口。',
 };
 
 export default function LibraryHomePage() {
-  return (
-    <div style={{ background: 'var(--bg-page)', minHeight: '100vh' }}>
-      {/* 顶栏 */}
-      <div className="px-6 py-4 flex items-center justify-between"
-        style={{ borderBottom: '1px solid rgba(184,146,42,0.15)', background: 'var(--bg-page)' }}>
-        <Link href="/" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.3em', textDecoration: 'none' }}>
-          ← 返回首页
-        </Link>
-        <div style={{ fontSize: '12px', color: 'var(--tx-3)', letterSpacing: '0.3em' }}>
-          古籍原典库 · CLASSICS
-        </div>
-        <Link href="/chart" style={{ fontSize: '12px', color: 'var(--ac)', letterSpacing: '0.2em', textDecoration: 'none' }}>
-          起盘 →
-        </Link>
-      </div>
+  const baziSources = getAllBaziClassicSources();
+  const baziEntries = getAllBaziClassicEntries();
+  const baziPassages = getAllBaziClassicPassages();
 
-      {/* Hero */}
-      <div className="text-center px-6 py-16">
-        <div className="flex items-center justify-center gap-3 mb-4">
-          <div style={{ height: '1px', width: '48px', background: 'linear-gradient(to right, transparent, rgba(184,146,42,0.4))' }} />
-          <span style={{ fontSize: '11px', color: 'var(--ac)', letterSpacing: '0.4em' }}>NI HAI XIA · CURRICULUM</span>
-          <div style={{ height: '1px', width: '48px', background: 'linear-gradient(to left, transparent, rgba(184,146,42,0.4))' }} />
-        </div>
-        <h1 style={{ fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 700, color: 'var(--tx-0)', letterSpacing: '0.15em', marginBottom: '12px' }}>
-          倪师方法论 · 古籍原典库
-        </h1>
-        <p style={{ fontSize: '14px', color: 'var(--tx-2)', letterSpacing: '0.1em', maxWidth: '600px', margin: '0 auto', lineHeight: 1.7 }}>
-          紫微斗数权威古籍全文检索<br />
-          收录 <strong style={{ color: 'var(--ac)' }}>{ALL_BOOKS.length}</strong> 部古籍 · 共 <strong style={{ color: 'var(--ac)' }}>{TOTAL_PARAGRAPHS}</strong> 段精华
+  return (
+    <main className="mystic-page" style={{ minHeight: '100vh' }}>
+      <WorkspaceHeader />
+      <div className="workspace-page-heading">
+        <h1>命理古籍资料库</h1>
+        <p>
+          紫微 <strong style={{ color: 'var(--ac)' }}>{ALL_BOOKS.length}</strong> 部 / {TOTAL_PARAGRAPHS} 段 · 子平 <strong style={{ color: 'var(--ac)' }}>{baziSources.length}</strong> 部 / {baziPassages.length} 张资料卡
         </p>
       </div>
 
       {/* 搜索 */}
-      <div className="max-w-2xl mx-auto px-6 mb-12">
+      <div className="max-w-5xl mx-auto px-6 mb-8">
         <LibrarySearch />
       </div>
 
       {/* 古籍列表 */}
       <div className="max-w-5xl mx-auto px-6 pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {ALL_BOOKS.map(book => (
-            <Link
-              key={book.slug}
-              href={`/library/${book.slug}`}
-              style={{
-                display: 'block',
-                background: 'var(--bg-card)',
-                border: '1px solid rgba(184,146,42,0.2)',
-                borderRadius: '14px',
-                padding: '24px',
-                textDecoration: 'none',
-                transition: 'all 0.2s',
-                boxShadow: '0 2px 8px rgba(184,146,42,0.06)',
-              }}
-              className="hover:shadow-lg"
-            >
-              <div style={{ fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.2em', marginBottom: '6px' }}>
-                {book.dynasty} · {book.author.split(' ')[0]}
-              </div>
-              <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--tx-0)', marginBottom: '10px', letterSpacing: '0.1em' }}>
-                《{book.title}》
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--tx-2)', lineHeight: 1.7, marginBottom: '14px' }}>
-                {book.intro}
-              </div>
-              <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--tx-3)' }}>
-                <span>{book.chapters.length} 章节</span>
-                <span style={{ color: 'rgba(184,146,42,0.4)' }}>·</span>
-                <span>{book.chapters.reduce((s, c) => s + c.paragraphs.length, 0)} 段精华</span>
-              </div>
-              <div style={{
-                display: 'inline-flex',
-                marginTop: '14px',
-                fontSize: '11px',
-                color: 'var(--ac)',
-                letterSpacing: '0.15em',
-                fontWeight: 500,
-              }}>
-                进入查阅 →
-              </div>
-            </Link>
-          ))}
-        </div>
+        <section aria-labelledby="ziwei-classics-heading">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: '20px', marginBottom: '18px' }}>
+            <div>
+              <div style={{ fontSize: '11px', color: 'var(--ac)', letterSpacing: '0.18em', marginBottom: '6px' }}>ZIWEI · 紫微斗数</div>
+              <h2 id="ziwei-classics-heading" style={{ margin: 0, color: 'var(--tx-0)', fontSize: '22px', letterSpacing: '0.08em' }}>资料卡与校录短摘</h2>
+            </div>
+            <span style={{ color: 'var(--tx-3)', fontSize: '12px' }}>{TOTAL_PARAGRAPHS} 段可检索</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {ALL_BOOKS.map(book => (
+              <Link
+                key={book.slug}
+                href={`/library/${book.slug}`}
+                style={{
+                  display: 'block',
+                  background: 'var(--bg-card)',
+                  border: '1px solid rgba(47,113,136,0.18)',
+                  borderRadius: '8px',
+                  padding: '24px',
+                  textDecoration: 'none',
+                  transition: 'all 0.2s',
+                  boxShadow: '0 18px 48px rgba(16,48,60,0.08)',
+                }}
+                className="hover:shadow-lg"
+              >
+                <div style={{ fontSize: '11px', color: 'var(--tx-3)', letterSpacing: '0.2em', marginBottom: '6px' }}>
+                  {book.dynasty} · {book.author.split(' ')[0]}
+                </div>
+                <div style={{ fontSize: '20px', fontWeight: 600, color: 'var(--tx-0)', marginBottom: '10px', letterSpacing: '0.1em' }}>
+                  《{book.title}》
+                </div>
+                <div style={{ fontSize: '14px', color: 'var(--tx-2)', lineHeight: 1.7, marginBottom: '14px' }}>
+                  {book.intro}
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                  {[book.contentStatus, book.edition, book.reliability].map(label => (
+                    <span key={label} style={{ padding: '4px 7px', borderRadius: '4px', background: 'rgba(47,113,136,0.07)', color: 'var(--tx-3)', fontSize: '11px' }}>{label}</span>
+                  ))}
+                </div>
+                <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--tx-3)' }}>
+                  <span>{book.chapters.length} 章节</span>
+                  <span style={{ color: 'rgba(47,113,136,0.44)' }}>·</span>
+                  <span>{book.chapters.reduce((s, c) => s + c.paragraphs.length, 0)} 条资料</span>
+                </div>
+                <div style={{ display: 'inline-flex', marginTop: '14px', fontSize: '11px', color: 'var(--ac)', letterSpacing: '0.15em', fontWeight: 500 }}>
+                  进入查阅 →
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section id="bazi-classics" aria-labelledby="bazi-classics-heading" style={{ marginTop: '56px', scrollMarginTop: '24px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: '20px', marginBottom: '18px' }}>
+            <div>
+              <div style={{ fontSize: '11px', color: 'var(--ac)', letterSpacing: '0.18em', marginBottom: '6px' }}>ZIPING · 子平八字</div>
+              <h2 id="bazi-classics-heading" style={{ margin: 0, color: 'var(--tx-0)', fontSize: '22px', letterSpacing: '0.08em' }}>书目与篇目台账</h2>
+            </div>
+            <span style={{ color: 'var(--tx-3)', fontSize: '12px' }}>{baziPassages.length} 张资料卡</span>
+          </div>
+          <p style={{ maxWidth: '720px', margin: '0 0 20px', color: 'var(--tx-2)', fontSize: '13px', lineHeight: 1.8 }}>
+            “原文短摘”可沿篇目入口核对；“编校摘要”只整理阅读方法，不冒充古籍原句。版本尚未稳定的书目会保留校勘提示。
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {baziSources.map((source) => {
+              const entry = baziEntries.find(item => item.source === source.source);
+              const passageCount = baziPassages.filter(item => item.source === source.source).length;
+              return (
+                <article
+                  key={source.source}
+                  style={{
+                    minWidth: 0,
+                    padding: '20px',
+                    border: '1px solid rgba(47,113,136,0.18)',
+                    borderRadius: '8px',
+                    background: 'var(--bg-card)',
+                    boxShadow: '0 14px 36px rgba(16,48,60,0.06)',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'start' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{ margin: 0, color: 'var(--tx-0)', fontSize: '18px', letterSpacing: '0.06em' }}>《{source.source}》</h3>
+                      <p style={{ margin: '6px 0 0', color: 'var(--tx-3)', fontSize: '11px', lineHeight: 1.6 }}>{source.attributedAuthor}</p>
+                    </div>
+                    <span style={{ flex: '0 0 auto', padding: '4px 7px', border: '1px solid rgba(47,113,136,0.22)', borderRadius: '4px', color: 'var(--ac)', fontSize: '11px' }}>{passageCount} 卡</span>
+                  </div>
+                  <p style={{ margin: '14px 0 0', color: 'var(--tx-1)', fontSize: '13px', lineHeight: 1.7 }}>{entry?.topic ?? '源流资料'}：{entry?.principle ?? source.note}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '14px' }}>
+                    {[source.sourceType, source.accessStatus, source.reliability].map(label => (
+                      <span key={label} style={{ padding: '4px 7px', borderRadius: '4px', background: 'rgba(47,113,136,0.07)', color: 'var(--tx-3)', fontSize: '11px' }}>{label}</span>
+                    ))}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', marginTop: '15px' }}>
+                    <Link href={`/library/bazi/${encodeURIComponent(source.source)}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'var(--ac)', fontSize: '12px', textDecoration: 'none' }}>
+                      在玄枢阅读资料卡 →
+                    </Link>
+                    <a href={source.sourceUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'var(--tx-3)', fontSize: '12px', textDecoration: 'none' }}>
+                      核对底本 ↗
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
 
         {/* 底部说明 */}
-        <div style={{ marginTop: '60px', padding: '24px', background: 'rgba(184,146,42,0.05)', borderRadius: '10px', textAlign: 'center' }}>
+        <div style={{ marginTop: '60px', padding: '24px', background: 'rgba(47,113,136,0.06)', border: '1px solid rgba(47,113,136,0.12)', borderRadius: '8px', textAlign: 'center' }}>
           <div style={{ fontSize: '11px', color: 'var(--ac-dim)', fontWeight: 600, letterSpacing: '0.15em', marginBottom: '8px' }}>
             关于本库
           </div>
           <div style={{ fontSize: '12px', color: 'var(--tx-2)', lineHeight: 1.8, maxWidth: '600px', margin: '0 auto' }}>
-            所收录古籍均为公版（明代刊本）。<br />
-            内容持续完善，未来将补全《紫微斗数全集》全本与倪海夏《天纪》引证目录。<br />
-            如发现任何错误请联系我们。
+            本库展示当前已整理的本地段落、原文短摘和编校摘要，并不等同完整校勘本。<br />
+            阅读具体论断时，请同时查看书名、篇目、版本状态与使用边界；严肃研究仍应回到底本逐条核对。
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

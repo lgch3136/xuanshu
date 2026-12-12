@@ -94,6 +94,8 @@ export default function PreviewPage() {
             <Link href="/chart" style={{ color: 'inherit', textDecoration: 'none' }}>命盘</Link>
             <span>·</span>
             <Link href="/heming" style={{ color: 'inherit', textDecoration: 'none' }}>合盘</Link>
+            <span>·</span>
+            <Link href="/preview/agents" style={{ color: 'inherit', textDecoration: 'none' }}>协同</Link>
           </div>
 
           {/* 时间轴说明 */}

@@ -6,6 +6,7 @@
  */
 
 import type { Book, Paragraph, SearchHit } from './types';
+import { classicKey, classicQuery } from './query';
 import { guSuiFu } from './data/gusuifu';
 import { ziWeiQuanJi } from './data/quanji';
 import { ziWeiQuanShu } from './data/quanshu';
@@ -51,50 +52,53 @@ export function getParagraphById(id: string) {
   return null;
 }
 
-/**
- * 全文搜索
- *
- * 简单子字符串匹配（不分词，对中文 OK）
- * 大小写不敏感、繁简转换暂不支持
- */
+/** Search the original and its metadata separately so a title or translation isn't quoted as original text. */
 export function searchClassics(query: string, limit = 30): SearchHit[] {
-  const q = query.trim();
-  if (q.length < 1) return [];
+  const { terms, books } = classicQuery(query, ALL_BOOKS.map(book => book.title));
+  if ((!terms.length && !books.size) || limit <= 0) return [];
 
-  const hits: SearchHit[] = [];
+  const hits: Array<{ score: number; hit: SearchHit }> = [];
   for (const book of ALL_BOOKS) {
+    if (books.size && !books.has(book.title)) continue;
     for (const chapter of book.chapters) {
       for (const p of chapter.paragraphs) {
-        const idx = p.text.indexOf(q);
-        if (idx < 0) continue;
-
-        // 提取上下文（前后各 40 字）
-        const start = Math.max(0, idx - 40);
-        const end = Math.min(p.text.length, idx + q.length + 40);
-        const before = p.text.slice(start, idx);
-        const matched = p.text.slice(idx, idx + q.length);
-        const after = p.text.slice(idx + q.length, end);
-
-        const snippet = (start > 0 ? '…' : '')
-          + escapeHtml(before)
-          + `<mark>${escapeHtml(matched)}</mark>`
-          + escapeHtml(after)
-          + (end < p.text.length ? '…' : '');
-
-        hits.push({
+        const body = classicKey(p.text);
+        const heading = classicKey(chapter.title);
+        const translation = classicKey(p.translation ?? '');
+        if (!terms.every(term => body.includes(term) || heading.includes(term) || translation.includes(term))) continue;
+        const direct = terms.filter(term => body.includes(term));
+        const headingTerm = terms.find(term => heading.includes(term));
+        const translated = terms.find(term => translation.includes(term));
+        const score = direct.length * 4 + (headingTerm ? 2 : 0) + (direct.some(term => body.startsWith(term)) ? 1 : 0);
+        const snippet = direct.length ? highlight(p.text, direct[0])
+          : translated ? `白话：${highlight(p.translation!, translated)}`
+          : headingTerm ? `篇名：${highlight(chapter.title, headingTerm)} · ${escapeHtml(p.text)}`
+          : escapeHtml(p.text);
+        const textType = p.textType ?? book.contentStatus;
+        hits.push({ score, hit: {
           bookSlug: book.slug,
           bookTitle: book.title,
           chapterTitle: chapter.title,
           paragraphId: p.id,
           snippet,
           text: p.text,
-        });
-
-        if (hits.length >= limit) return hits;
+          textType,
+          sourceUrl: p.sourceUrl ?? book.sourceUrl,
+          boundary: p.boundary ?? (textType === '编校摘要' ? `本地编校，非原文。来源为书目入口；${book.reliability}。` : undefined),
+        } });
       }
     }
   }
-  return hits;
+  return hits.sort((a, b) => b.score - a.score).slice(0, limit).map(item => item.hit);
+}
+
+function highlight(original: string, term: string) {
+  const idx = classicKey(original).indexOf(term);
+  const start = Math.max(0, idx - 40);
+  const end = Math.min(original.length, idx + term.length + 40);
+  return (start ? '…' : '') + escapeHtml(original.slice(start, idx))
+    + `<mark>${escapeHtml(original.slice(idx, idx + term.length))}</mark>`
+    + escapeHtml(original.slice(idx + term.length, end)) + (end < original.length ? '…' : '');
 }
 
 function escapeHtml(s: string): string {
@@ -106,4 +110,4 @@ function escapeHtml(s: string): string {
     .replace(/'/g, '&#039;');
 }
 
-export type { Book, Chapter, Paragraph, SearchHit } from './types';
+export type { Book, Chapter, ClassicTextType, Paragraph, SearchHit } from './types';

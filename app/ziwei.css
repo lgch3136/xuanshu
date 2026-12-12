@@ -1,0 +1,397 @@
+/* The twelve cells are sized from the square itself, independently of the sidebars. */
+.ziwei-board-shell {
+  --rail: clamp(178px, 16%, 216px);
+  --board: min(880px, max(510px, calc(100dvh - 84px)));
+  --lu: var(--wx-mu); --quan: var(--wx-shui); --ke: var(--wx-tu); --ji: var(--seal);
+  display: grid; margin: 0 auto; width: 100%; grid-template-columns: var(--rail) minmax(0, var(--board));
+  align-items: start; justify-content: center; gap: 14px; color: var(--tx-1);
+}
+.ziwei-board-shell button { color: inherit; font-family: var(--font-ui); cursor: pointer; letter-spacing: 0; }
+.ziwei-board-shell :where(button,select,input,summary):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.ziwei-board-shell button:disabled { cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .ziwei-board-heading, .palace-center-tile, .ziwei-connections, .ziwei-time-sihua-row, .chart-pattern-list {
+    animation: ziwei-reveal 180ms ease-out;
+  }
+  @keyframes ziwei-reveal { from { opacity: .6; } to { opacity: 1; } }
+}
+.ziwei-rail { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.ziwei-board-heading { margin: 0; display: grid; gap: 10px; }
+.ziwei-board-heading > div:first-child { text-align: left; min-width: 0; }
+.ziwei-board-heading h2 { margin: 0; font: 600 23px/1.36 var(--font-kai); color: var(--tx-0); }
+.ziwei-birth-line { font-size: 12px; color: var(--tx-2); margin: 3px 0 0; overflow-wrap: anywhere; }
+.ziwei-birth-line strong { font-weight: 600; color: var(--tx-1); }
+.ziwei-star-density, .ziwei-time-view-switch, .ziwei-time-scope-switch {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; min-width: 0;
+  padding: 3px; border: 1px solid var(--bdr-med); border-radius: 6px; background: var(--bg-1);
+}
+.ziwei-time-view-switch { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.ziwei-time-scope-switch { margin-block: 2px; background: transparent; border-color: var(--bdr); }
+.ziwei-time-scope-switch button:last-child { grid-column: 1/-1; }
+.ziwei-time-control { min-width: 0; margin: 0; }
+.ziwei-time-toolbar, .ziwei-time-targets { display: grid; gap: 9px; min-width: 0; }
+.ziwei-time-toolbar { padding-top: 12px; border-top: 1px solid var(--bdr-med); }
+.ziwei-star-density button, .ziwei-time-view-switch button, .ziwei-time-scope-switch button {
+  padding: 4px 2px; min-height: 33px; border: 1px solid transparent; border-radius: 4px;
+  font-size: 13px; color: var(--tx-2); background: transparent;
+}
+.ziwei-time-scope-switch button { background: var(--bg-card); }
+.ziwei-board-shell button[data-active="true"] { background: var(--bg-card); color: var(--ac-dim); border-color: var(--bdr-med); box-shadow: var(--sh-sm); font-weight: 600; }
+.ziwei-time-view-switch button[data-active="true"] { background: var(--ac); color: var(--tx-inv); border-color: var(--ac); }
+.ziwei-time-scope-switch button[data-active="true"] { border-color: var(--ac); background: var(--ac-bg); }
+.ziwei-time-targets :where(label,.ziwei-target-summary,.ziwei-year-field) { display: grid; min-width: 0; gap: 4px; font-size: 12px; color: var(--tx-2); }
+.ziwei-time-targets :where(select,input), .ziwei-year-stepper {
+  min-width: 0; width: 100%; padding: 6px 7px; min-height: 38px; border: 1px solid var(--bdr-med);
+  border-radius: 6px; background: var(--bg-card); color: var(--tx-0); font: 14px/1.45 var(--font-ui);
+}
+.ziwei-year-stepper { display: grid; align-items: stretch; grid-template-columns: 36px minmax(0,1fr) 36px; padding: 0; }
+.ziwei-year-stepper button { display: grid; place-items: center; color: var(--ac-dim); border: 0; background: none; }
+.ziwei-year-stepper button:disabled { opacity: .38; }
+.ziwei-year-stepper input { appearance: textfield; text-align: center; font-size: 16px; font-weight: 550; border: 0; min-height: 36px; padding: 0; }
+.ziwei-year-stepper input::-webkit-inner-spin-button, .ziwei-year-stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.ziwei-target-summary { display: none !important; }
+.ziwei-layer-details { margin-top: 6px; }
+.ziwei-layer-details summary { color: var(--ac-dim); cursor: pointer; min-height: 32px; padding: 6px 0; font-size: 13px; }
+.ziwei-time-sihua-row { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; color: var(--tx-2); font-size: 12px; line-height: 1.6; }
+.ziwei-time-sihua-row span { width: 100%; }
+.ziwei-time-sihua-row strong { font-weight: 550; }
+.ziwei-transit-strip { font-size: 12px; color: var(--ac-dim); line-height: 1.6; }
+.ziwei-transit-strip[data-state="ready"] { display: none; }
+.ziwei-transit-strip[data-state="error"] { color: var(--seal); }
+.ziwei-transit-strip button { text-decoration: underline; padding: 6px 8px; }
+.ziwei-rail-info { display: grid; gap: 7px; border-top: 1px solid var(--bdr-med); padding: 12px 0 2px; font-size: 13px; }
+.ziwei-focus-title { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.ziwei-focus-title button, .ziwei-center-foot button { background: transparent; color: var(--ac-dim); text-decoration: underline; text-underline-offset: 4px; border: 0; min-height: 28px; }
+.ziwei-focus-row { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 6px; align-items: baseline; }
+.ziwei-focus-row > span { color: var(--tx-2); font-size: 12px; }
+.ziwei-focus-row div { display: flex; flex-wrap: wrap; gap: 4px 9px; }
+.ziwei-connection-toggle { display: flex; gap: 7px; align-items: center; color: var(--tx-2); min-height: 32px; cursor: pointer; }
+.ziwei-connection-toggle input { accent-color: var(--ac); width: 16px; height: 16px; }
+.ziwei-focus-row button, .ziwei-birth-hua button { color: var(--tx-1); border: 0; background: transparent; min-height: 28px; }
+.ziwei-birth-hua { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; }
+.ziwei-birth-hua button { font-size: 13px; text-align: left; }
+.ziwei-board-shell :is([data-hua="禄"],[data-sihua="禄"]) { color: var(--lu); }
+.ziwei-board-shell :is([data-hua="权"],[data-sihua="权"]) { color: var(--quan); }
+.ziwei-board-shell :is([data-hua="科"],[data-sihua="科"]) { color: var(--ke); }
+.ziwei-board-shell :is([data-hua="忌"],[data-sihua="忌"]) { color: var(--ji); }
+.ziwei-board-shell :is(.ziwei-focus-row,.ziwei-birth-hua) button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ziwei-chart-scroll {
+  min-width: 0; width: 100%; overflow-x: auto; scrollbar-width: thin;
+  overscroll-behavior-inline: contain; scrollbar-color: var(--ac-bdr) transparent;
+}
+.ziwei-chart-square { container: square / inline-size; border: 1px solid var(--chart-grid); background: var(--chart-grid); border-radius: 6px; }
+.ziwei-chart-scroll[data-star-density="full"] .ziwei-chart-square { min-width: 784px; }
+.ziwei-chart-scroll[data-star-density="full"]:not([data-time-view="mingpan"]) .ziwei-chart-square { min-width: 920px; }
+.ziwei-chart-scroll[data-star-density="full"][data-time-view="hecan"] .ziwei-chart-square { min-width: 1032px; }
+.ziwei-palace-slot { background: var(--chart-paper); }
+.palace-cell { --primary-size: 20px; --secondary-size: 14px; padding: 7px; }
+.palace-cell button { border: 0; padding: 0; background: transparent; }
+.palace-cell .palace-target { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; }
+.palace-target:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.palace-cell[data-selected=true] { background-color: var(--ac-bg) !important; }
+.palace-cell[data-related=true] { background-color: color-mix(in srgb,var(--ac) 7%,var(--chart-paper)) !important; }
+.palace-cell:is([data-selected=true],[data-related=true]) { box-shadow: inset 0 0 0 1px var(--ac-bdr) !important; }
+.palace-cell[data-selected=true] { box-shadow: inset 0 0 0 2px var(--ac) !important; }
+.palace-cell-name { padding: 0; margin: 0; min-width: 0; min-height: 20px; gap: 3px; }
+.palace-name-label { letter-spacing: 0; font-size: 14px; font-weight: 600; color: var(--tx-1); line-height: 1.3; }
+.palace-cell-name > span:not(:first-child) { color: var(--ac); border-color: var(--ac-bdr); font-size: 9px; padding: 0 2px; }
+.palace-ages, .palace-transit-scope { position: absolute; right: 6px; top: 8px; color: var(--tx-2); font: 11px/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
+.palace-transit-scope { color: var(--wx-shui); }
+.palace-origin-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 6px; margin: 1px 0 5px; color: var(--tx-2); font-size: 12px; line-height: 1.35; }
+.palace-origin-line small { font-size: 11px; }
+.palace-combined-names { display: grid; gap: 2px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.palace-combined-names[data-count="2"], .palace-combined-names[data-count="4"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.palace-combined-names > span { display: flex; min-width: 0; align-items: center; gap: 1px; padding-block: 1px; color: var(--tx-1); font-size: 11px; line-height: 1.25; }
+.palace-combined-names small { font-size: 9px; opacity: .87; }
+.palace-combined-names b { font-weight: 500; }
+.palace-combined-names i { display: none; }
+.palace-combined-names [data-ming] b { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.ziwei-board-shell [data-scope=daxian] { --layer: var(--ac-dim); }
+.ziwei-board-shell [data-scope=liunian] { --layer: var(--wx-shui); }
+.ziwei-board-shell [data-scope=liuyue] { --layer: var(--wx-mu); }
+.ziwei-board-shell [data-scope=liuri] { --layer: var(--wx-jin); }
+.ziwei-board-shell [data-scope=liushi] { --layer: var(--seal); }
+.palace-combined-names span[data-scope], .ziwei-center-layer-grid strong, .ziwei-center-sihua i { color: var(--layer,var(--tx-1)); }
+.palace-star-columns { display: flex; min-width: 0; width: 100%; align-items: start; justify-content: flex-start; gap: 1px; }
+.palace-star-column, .palace-empty-major, .palace-more {
+  position: relative; min-width: 0; max-width: 24px; flex: 1 1 0; display: grid; align-content: start; justify-items: center; gap: 2px;
+}
+.palace-more { display: none; color: var(--ac); font: 11px/1.5 var(--font-ui); }
+.palace-star-column[data-star-type="major"] { flex-grow: 1.4; max-width: 30px; }
+.palace-star-column-name, .palace-empty-major {
+  writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap;
+  font: 500 var(--secondary-size)/1.04 var(--font-kai); color: var(--tx-2);
+}
+.palace-star-column-name.palace-major-star { font-size: var(--primary-size); font-weight: 600; }
+.palace-star-lucky { color: var(--wx-shui); }
+.palace-star-sha { color: var(--seal); }
+.palace-empty-major { display: block; color: var(--tx-3); font-size: 13px; }
+.palace-star-column-marks { display: grid; align-items: center; justify-items: center; gap: 1px; }
+.palace-star-column .palace-brightness { color: var(--tx-2); font-size: 11px; line-height: 1.3; }
+.palace-star-column .sihua-badge {
+  min-width: 14px; padding: 0 1px; justify-content: center; border: 0; border-radius: 2px;
+  background: color-mix(in srgb, currentColor 10%, var(--chart-paper)); font-size: 10px; line-height: 1.35; margin: 0; opacity: 1;
+}
+.palace-star-column .sihua-badge span { margin: 0; opacity: 1; }
+.palace-transit-stars { position: relative; display: flex; align-items: baseline; gap: 5px; border-top: 1px dotted var(--bdr-med); margin-top: 3px; padding-top: 2px; font: 11px/1.3 var(--font-ui); color: var(--layer); }
+.palace-transit-stars small { flex: none; font-size: 10px; }
+.palace-transit-stars > div { display: flex; flex-wrap: wrap; gap: 1px 4px; }
+.palace-transit-stars button { font: inherit; }
+.palace-cycle-row { margin-top: auto; border-top: 1px dashed var(--bdr-med); padding-top: 4px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; }
+.palace-cycle-row span { font-size: 11px; color: var(--tx-1); white-space: nowrap; }
+.palace-cycle-row small { padding-right: 3px; font-size: 10px; color: var(--tx-3); }
+@media (hover:hover) {
+  .palace-star-column:hover .palace-star-column-name { color: var(--ac); background: var(--ac-bg); }
+  .palace-target:hover { box-shadow: inset 0 0 0 1px var(--ac-bdr); }
+  .ziwei-rail button:not([data-active=true]):hover { color: var(--ac-dim); background-color: var(--ac-bg); }
+}
+
+/* Centre: factual summary, then the selected branch's four-way relationship. */
+.palace-center-tile {
+  position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  padding: 16px; gap: 10px; overflow: auto; scrollbar-width: thin; background: var(--chart-paper-raised);
+  font: 13px/1.5 var(--font-ui);
+}
+.ziwei-center-head, .ziwei-center-foot { display: flex; gap: 6px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--tx-2); }
+.ziwei-center-head { padding-bottom: 6px; border-bottom: 1px solid var(--bdr-med); }
+.ziwei-center-head div { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ziwei-center-head span { display: none; }
+.ziwei-center-head strong { font: 600 18px/1.4 var(--font-kai); color: var(--ac-dim); }
+.ziwei-center-head button { display: grid; place-items: center; border: 0; background: transparent; flex: none; font-size: 21px; height: 28px; width: 28px; line-height: 1; }
+.ziwei-center-uncertain { font-size: 12px; color: var(--seal); }
+.ziwei-center-facts, .ziwei-center-layer-grid, .ziwei-center-relations { margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.ziwei-center-facts { background: var(--bdr); gap: 1px; }
+.ziwei-center-facts div { padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; gap: 5px; background: var(--chart-paper-raised); }
+.ziwei-center-facts div:last-child { grid-column: 1/-1; }
+.ziwei-center-facts dt { color: var(--tx-2); font-size: 12px; }
+.ziwei-center-facts dd { margin: 0; color: var(--tx-0); font: 600 17px/1.4 var(--font-kai); }
+.ziwei-center-overview, .ziwei-center-selected { flex: 1; display: grid; align-content: center; gap: 9px; }
+.ziwei-center-layer-grid { gap: 3px 8px; }
+.ziwei-center-layer-grid[data-count="1"] { grid-template-columns: 1fr; }
+.ziwei-center-layer-grid > div, .ziwei-center-layer-single { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 7px; }
+.ziwei-center-layer-grid > div[data-active="true"] { background: var(--ac-bg); }
+.ziwei-center-layer-grid strong, .ziwei-center-layer-single strong { font: 600 16px/1.3 var(--font-kai); }
+.ziwei-center-layer-grid :is(small,span), .ziwei-center-layer-single :is(small,span), .ziwei-center-palace-facts small { color: var(--tx-2); font-size: 11px; }
+.ziwei-center-layer-grid span { flex-basis: 100%; }
+.ziwei-center-palace-facts { display: grid; color: var(--tx-2); font-size: 12px; }
+.ziwei-center-palace-facts strong { font: 600 18px/1.5 var(--font-kai); color: var(--tx-0); }
+.ziwei-center-relations { gap: 5px; }
+.ziwei-center-relations button {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 1px 5px; min-height: 38px;
+  padding: 3px; border-radius: 5px; border: 1px solid var(--bdr-med); background: var(--chart-paper);
+}
+.ziwei-center-relations button:is(:hover,:disabled) { border-color: var(--ac-bdr); background: var(--ac-bg); color: var(--ac-dim); }
+.ziwei-center-relations small { font-size: 11px; }
+.ziwei-center-relations strong { font-size: 13px; }
+.palace-center-tile[data-selected=true] :is(strong,small,button,span) {
+  position: relative;
+  z-index: 25;
+  text-shadow: 0 0 3px var(--chart-paper-raised), 0 0 2px var(--chart-paper-raised);
+}
+.ziwei-center-sihua { display: grid; gap: 4px; }
+.ziwei-center-sihua > div { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; }
+.ziwei-center-sihua small { color: var(--tx-2); font-size: 12px; }
+.ziwei-center-sihua span { display: flex; flex-wrap: wrap; gap: 3px 9px; }
+.ziwei-center-sihua i { font: 12px/1.45 var(--font-ui); }
+.ziwei-center-foot { border-top: 1px solid var(--bdr-med); padding-top: 5px; }
+.ziwei-center-foot small { font-size: 12px; }
+.palace-center-tile[data-selected=true] :is(.ziwei-center-sihua,.ziwei-center-palace-facts span),
+.ziwei-chart-scroll[data-time-view=hecan] .ziwei-center-facts { display: none; }
+
+@media screen and (min-width: 1101px) {
+  .chart-workspace-left, [data-theme="dark"] .chart-workspace-left { padding: 13px; border-right: 0; }
+  .ziwei-rail { max-height: calc(100dvh - 84px); overflow-y: auto; padding-right: 2px; scrollbar-width: thin; }
+  .ziwei-chart-scroll { max-height: calc(100dvh - 84px); }
+  .chart-workspace-right { gap: 5px; }
+  .chart-side-summary:empty { display: none; }
+  .chart-workspace-right .chart-insight-pane { min-height: 0; }
+}
+@media screen and (max-width: 1100px) {
+  .chart-page-root { min-height: calc(100dvh - 56px); }
+  .chart-workspace-left, [data-theme="dark"] .chart-workspace-left { padding: 12px; }
+  .chart-workspace-right, [data-theme="dark"] .chart-workspace-right { border: none; min-height: 0; }
+  .chart-insight-pane { flex: none; height: calc(100dvh - 138px); min-height: 360px; }
+  .ziwei-board-shell { display: flex; flex-direction: column; max-width: 856px; align-items: stretch; gap: 10px; }
+  .ziwei-rail { display: contents; }
+  .ziwei-rail-info { order: 5; padding-top: 5px; }
+  .ziwei-birth-hua { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .ziwei-rail-info button { min-height: 36px; }
+  .ziwei-board-heading { grid-template-columns: minmax(0,1fr) 128px; align-items: center; }
+  .ziwei-time-toolbar { padding: 0; grid-template-columns: minmax(180px,.8fr) minmax(250px,1fr); gap: 6px; border: none; }
+  .ziwei-time-targets { grid-column: 1/-1; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .ziwei-time-targets:has(.ziwei-date-field) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ziwei-time-targets:has(.ziwei-target-summary) .ziwei-daxian-field { grid-column: 1/-1; }
+  .ziwei-time-targets :where(label,.ziwei-year-field) { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+  .ziwei-time-targets :where(label,.ziwei-year-field) > span { flex: none; }
+  .ziwei-time-scope-switch { grid-template-columns: repeat(5,minmax(0,1fr)); margin: 0; }
+  .ziwei-time-scope-switch button:last-child { grid-column: auto; }
+  .ziwei-layer-details { margin-top: 2px; }
+  .ziwei-time-sihua-row span { width: auto; }
+}
+@media screen and (max-width: 760px) {
+  .chart-page-root { min-height: calc(100dvh - 91px); }
+  .chart-mobile-view-switch, .bazi-mobile-view-switch { gap: 4px; padding: 4px; }
+  .chart-mobile-view-switch button, .bazi-mobile-view-switch button { min-height: 39px; }
+  .chart-workspace-left, [data-theme="dark"] .chart-workspace-left { padding: 10px 7px 22px; }
+  .chart-insight-pane { height: calc(100dvh - 162px); }
+  .chart-workspace-right, [data-theme="dark"] .chart-workspace-right { padding: 8px 12px; }
+  .ziwei-board-heading { padding-inline: 3px; grid-template-columns: minmax(0,1fr) 114px; }
+  .ziwei-board-heading h2 { font-size: 20px; }
+  .ziwei-time-toolbar { grid-template-columns: minmax(0,1fr); gap: 5px; }
+  .ziwei-time-scope-switch, .ziwei-time-view-switch { border: 0; padding: 2px; }
+  .ziwei-time-scope-switch button, .ziwei-time-view-switch button, .ziwei-star-density button { min-height: 36px; font-size: 14px; }
+  .ziwei-time-targets { gap: 6px; }
+  .ziwei-time-targets :where(input,select) { font-size: 16px; padding-inline: 4px; }
+  .ziwei-time-targets:has(.ziwei-date-field) { grid-template-columns: minmax(0,1.28fr) minmax(0,1fr); }
+  .ziwei-time-targets:has(.ziwei-date-field) .ziwei-daxian-field { grid-column: 1/-1; }
+  .ziwei-time-targets :is(.ziwei-date-field,.ziwei-time-field) { display: grid; grid-template-columns: minmax(0,1fr); }
+  .ziwei-time-targets .ziwei-daxian-field { flex-direction: column; align-items: start; }
+  .ziwei-time-targets .ziwei-year-field { display: grid; }
+  .ziwei-focus-row button, .ziwei-birth-hua button { font-size: 14px; }
+  .ziwei-rail-info { padding: 6px 5px 0; }
+  .ziwei-focus-title strong, .ziwei-rail-info > strong { font-size: 16px; }
+  .ziwei-focus-title button { font-size: 14px; }
+  .ziwei-focus-row { font-size: 14px; grid-template-columns: 36px minmax(0,1fr); }
+  .ziwei-focus-row > span { font-size: 13px; }
+}
+@media (max-width: 355px) {
+  .workspace-header { padding-inline: 7px; gap: 0 6px; }
+  .workspace-icon { width: 36px; }
+  .workspace-actions { gap: 0; }
+  .ziwei-time-targets { grid-template-columns: 1.15fr 1fr; }
+  .ziwei-year-stepper { grid-template-columns: 30px minmax(0,1fr) 30px; }
+  .ziwei-time-targets select { font-size: 14px; }
+}
+@media print {
+  .ziwei-board-shell { display: block; }
+  .ziwei-board-heading { display: block; margin: 0 0 20px; }
+  .ziwei-star-density, .ziwei-rail-info, .ziwei-transit-strip { display: none; }
+  .ziwei-chart-scroll { overflow: visible; }
+  .ziwei-chart-scroll .ziwei-chart-square { min-width: 0 !important; }
+}
+
+/* Reserve whole columns for both major stars; overflow is itemised in the selection. */
+@container square (min-width: 0px) and (max-width: 334.99px) {
+  .palace-star-columns > :nth-child(n+4):not(.palace-more) { display: none; }
+  .palace-more[data-limit="3"] { display: block; }
+}
+@container square (min-width: 335px) and (max-width: 405.99px) {
+  .palace-star-columns > :nth-child(n+5):not(.palace-more) { display: none; }
+  .palace-more[data-limit="4"] { display: block; }
+}
+@container square (min-width: 406px) and (max-width: 470.99px) {
+  .palace-star-columns > :nth-child(n+6):not(.palace-more) { display: none; }
+  .palace-more[data-limit="5"] { display: block; }
+}
+@container square (min-width: 471px) and (max-width: 569.99px) {
+  .palace-star-columns > :nth-child(n+7):not(.palace-more) { display: none; }
+  .palace-more[data-limit="6"] { display: block; }
+}
+@container square (min-width: 570px) and (max-width: 779.99px) {
+  .palace-star-columns > :nth-child(n+9):not(.palace-more) { display: none; }
+  .palace-more[data-limit="8"] { display: block; }
+}
+@container square (max-width: 779.99px) {
+  .palace-cell { --primary-size: 18px; --secondary-size: 13px; padding: 6px; }
+  .palace-star-columns:has(> :nth-child(8):not(.palace-more)) { --primary-size: 16px; --secondary-size: 12px; }
+  .palace-star-column .sihua-badge { font-size: 9px; min-width: 12px; }
+  .palace-cell .palace-star-column .sihua-badge > span { font-size: 8px; }
+  .palace-center-tile { gap: 5px; padding: 10px; }
+  .ziwei-center-sihua small { font-size: 11px; }
+  .ziwei-center-sihua i { font-size: 11px; }
+  .ziwei-center-head strong { font-size: 16px; }
+  .ziwei-center-layer-grid span { font-size: 11px; }
+  .ziwei-center-head { padding-bottom: 4px; }
+  .ziwei-center-facts div { padding: 4px; }
+  .ziwei-center-facts dd { font-size: 16px; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-cell { padding: 4px; --primary-size: 17px; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-origin-line { margin-block: 1px 3px; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-brightness { display: none; }
+  .palace-combined-names > span { font-size: 11px; }
+  .palace-transit-stars { font-size: 10px; }
+  .palace-transit-stars > div { gap: 1px 3px; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-origin-line { display: none; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-combined-names { margin-bottom: 4px; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-transit-stars { display: none; }
+}
+@container square (max-width: 650px) {
+  .palace-center-tile { padding: 8px; }
+  .ziwei-chart-scroll[data-time-view=hecan] .ziwei-center-sihua { display: none; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-transit-stars { display: none; }
+  .palace-cell .palace-star-columns:has(> :nth-child(8):not(.palace-more)) { --primary-size: 15px; --secondary-size: 11px; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-star-column .sihua-badge { padding: 0; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-star-column .sihua-badge span { font-size: 7px; }
+  .palace-star-column-marks { gap: 0; }
+  .ziwei-center-relations button { min-height: 34px; }
+}
+@container square (max-width: 560px) {
+  .palace-cell, .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-cell { padding: 4px; --primary-size: 16px; --secondary-size: 12px; }
+  .palace-name-label { font-size: 13px; }
+  .palace-ages, .palace-transit-scope { font-size: 10px; top: 6px; right: 4px; }
+  .palace-origin-line { font-size: 11px; margin: 0 0 3px; }
+  .palace-origin-line small { font-size: 10px; }
+  .palace-cell-name { min-height: 17px; }
+  .palace-star-column .palace-brightness { display: none; }
+  .palace-center-tile { gap: 4px; padding: 6px; }
+  .ziwei-center-head { padding-bottom: 2px; }
+  .ziwei-center-head strong { font-size: 14px; }
+  .ziwei-center-sihua, .ziwei-center-foot, .ziwei-center-palace-facts small { display: none; }
+  .ziwei-center-layer-grid span { display: none; }
+  .ziwei-center-facts dt { font-size: 11px; }
+  .ziwei-center-facts dd { font-size: 15px; }
+  .ziwei-center-selected, .ziwei-center-overview { gap: 5px; }
+  .ziwei-center-relations { gap: 3px; }
+  .ziwei-center-relations button { min-height: 32px; }
+  .ziwei-center-relations small { font-size: 10px; }
+  .ziwei-center-palace-facts strong { font-size: 15px; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-star-column .sihua-badge > span { display: none; }
+  .palace-combined-names { gap: 1px 2px; }
+  .palace-combined-names > span { font-size: 10px; }
+  .palace-combined-names small { font-size: 9px; }
+}
+@container square (max-width: 445px) {
+  .palace-cell, .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-cell { padding: 3px; --primary-size: 15px; --secondary-size: 12px; }
+  .palace-cell-name { min-height: 16px; }
+  .palace-name-label { font-size: 12px; }
+  .palace-ages { font-size: 9px; right: 3px; top: 4px; }
+  .palace-origin-line { font-size: 10px; margin: 0 0 2px; }
+  .palace-origin-line[data-transit=true] small { font-size: 9px; }
+  .palace-transit-scope { font-size: 9px; top: 4px; right: 3px; }
+  .palace-star-column { gap: 1px; }
+  .palace-star-column-marks .sihua-badge { min-width: 10px; line-height: 1.2; }
+  .palace-combined-names { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; }
+  .palace-combined-names > span { font-size: 10px; line-height: 1.15; padding-block: 0; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-combined-names { margin-bottom: 2px; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-cell { --primary-size: 14px; --secondary-size: 11px; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-star-column-marks :not(:last-child) { display: none; }
+  .ziwei-chart-scroll:not([data-time-view=mingpan]) .ziwei-center-facts { display: none; }
+  .ziwei-center-relations button { display: grid; gap: 0; padding: 1px; }
+  .ziwei-center-relations strong { font-size: 12px; }
+  .ziwei-center-uncertain { font-size: 11px; line-height: 1.3; }
+  .ziwei-center-facts div { padding: 4px 2px; }
+  .ziwei-center-facts dd, .ziwei-center-layer-grid strong { font-size: 14px; }
+  .ziwei-center-layer-grid { gap: 3px; }
+  .ziwei-center-head strong { font-size: 13px; }
+  .ziwei-center-head span { font-size: 9px; }
+}
+@container square (max-width: 352px) {
+  .palace-cell, .ziwei-chart-scroll:not([data-time-view=mingpan]) .palace-cell { padding: 2px; --primary-size: 14px; --secondary-size: 11px; }
+  .palace-name-label { font-size: 11px; }
+  .palace-ages, .palace-transit-scope { font-size: 9px; top: 3px; right: 2px; }
+  .palace-cell-name > span:not(:first-child) { font-size: 8px; padding: 0; }
+  .palace-origin-line[data-transit=true] small { display: none; }
+  .palace-combined-names > span { font-size: 9px; line-height: 1.05; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-combined-names { gap: 0 1px; margin-bottom: 1px; }
+  .ziwei-chart-scroll[data-time-view=hecan] .palace-star-column { gap: 0; }
+  .palace-cell .palace-star-column .sihua-badge { padding-block: 0; line-height: 1.1; }
+  .palace-combined-names > span small { font-size: 8px; }
+  .palace-star-column-marks .sihua-badge:not(:last-child) { display: none; }
+  .palace-center-tile { padding: 4px; }
+  .ziwei-center-facts div { gap: 2px; }
+  .ziwei-center-facts dd { font-size: 13px; }
+  .ziwei-center-head button { height: 20px; width: 24px; }
+  .ziwei-center-palace-facts strong { font-size: 12px; }
+  .ziwei-center-selected { gap: 3px; }
+  .ziwei-center-layer-grid strong { font-size: 12px; }
+  .ziwei-center-layer-grid div { gap: 3px; }
+}

@@ -1,5 +1,15 @@
 node_modules/
 .next/
+.lan-server/
+.codex-screens/
+.audit-local/
+# Local operational notes can contain hostnames and deployment details.
+docs/engineering-maintenance-*.md
+docs/reading-logic-audit-*.md
+.envrc
+*.pem
+*.key
+*.log
 .vercel/
 .env*
 !.env.example

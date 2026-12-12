@@ -20,6 +20,22 @@ export const SHICHEN = [
   { branch: 11, name: '亥时', range: '21:00-23:00' },
 ];
 
+/** 紫微十二地支在 4×4 方盘中的固定位置（零基行列）。 */
+export const ZIWEI_BRANCH_LAYOUT = [
+  { branch: 5, row: 0, col: 0 },
+  { branch: 6, row: 0, col: 1 },
+  { branch: 7, row: 0, col: 2 },
+  { branch: 8, row: 0, col: 3 },
+  { branch: 4, row: 1, col: 0 },
+  { branch: 9, row: 1, col: 3 },
+  { branch: 3, row: 2, col: 0 },
+  { branch: 10, row: 2, col: 3 },
+  { branch: 2, row: 3, col: 0 },
+  { branch: 1, row: 3, col: 1 },
+  { branch: 0, row: 3, col: 2 },
+  { branch: 11, row: 3, col: 3 },
+] as const;
+
 // 十二宫名，从命宫顺时针
 export const PALACE_NAMES_ORDER = [
   '命宫', '兄弟宫', '夫妻宫', '子女宫', '财帛宫', '疾厄宫',
@@ -125,20 +141,20 @@ export const STAR_BRIGHTNESS: Record<string, Record<number, string>> = {
             1: 'dim', 4: 'dim', 7: 'dim', 10: 'dim' },
 };
 
-// 主星描述（倪海夏体系）
+// 主星本地编校索引：只描述研读主题，不给吉凶定性。
 export const STAR_DESCRIPTIONS: Record<string, { keywords: string; nature: string; element: string }> = {
-  '紫微': { keywords: '帝王·尊贵·独立', nature: '中性偏吉', element: '土' },
-  '天机': { keywords: '智慧·机变·谋略', nature: '吉星', element: '木' },
-  '太阳': { keywords: '阳刚·官贵·慷慨', nature: '吉星', element: '火' },
-  '武曲': { keywords: '财富·刚毅·果断', nature: '中性', element: '金' },
-  '天同': { keywords: '温和·享福·随缘', nature: '吉星', element: '水' },
-  '廉贞': { keywords: '才艺·刑囚·桃花', nature: '凶中带吉', element: '火' },
-  '天府': { keywords: '财库·稳重·保守', nature: '吉星', element: '土' },
-  '太阴': { keywords: '柔美·财富·阴柔', nature: '吉星', element: '水' },
-  '贪狼': { keywords: '欲望·桃花·多才', nature: '中性', element: '木' },
-  '巨门': { keywords: '口舌·是非·善辩', nature: '凶中带吉', element: '水' },
-  '天相': { keywords: '辅佐·行政·印绶', nature: '吉星', element: '水' },
-  '天梁': { keywords: '荫护·医药·长辈', nature: '吉星', element: '土' },
-  '七杀': { keywords: '将星·果决·孤克', nature: '凶星', element: '金' },
-  '破军': { keywords: '开创·变动·破坏', nature: '凶星', element: '水' },
+  '紫微': { keywords: '统摄·规划·主轴', nature: '统摄型', element: '土' },
+  '天机': { keywords: '策划·机变·推演', nature: '策划型', element: '木' },
+  '太阳': { keywords: '表达·公开·承担', nature: '表达型', element: '火' },
+  '武曲': { keywords: '执行·资源·决断', nature: '执行型', element: '金' },
+  '天同': { keywords: '协调·缓冲·体验', nature: '协调型', element: '水' },
+  '廉贞': { keywords: '边界·规范·张力', nature: '边界型', element: '火' },
+  '天府': { keywords: '承载·守成·资源', nature: '承载型', element: '土' },
+  '太阴': { keywords: '内聚·观察·积累', nature: '内聚型', element: '水' },
+  '贪狼': { keywords: '探索·社交·多元', nature: '开拓型', element: '木' },
+  '巨门': { keywords: '辨析·表达·质疑', nature: '辨析型', element: '水' },
+  '天相': { keywords: '协理·制度·平衡', nature: '协理型', element: '水' },
+  '天梁': { keywords: '保护·原则·调解', nature: '保护型', element: '土' },
+  '七杀': { keywords: '决断·压力·突破', nature: '决断型', element: '金' },
+  '破军': { keywords: '变革·重组·迭代', nature: '变革型', element: '水' },
 };

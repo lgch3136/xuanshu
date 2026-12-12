@@ -1,8 +1,7 @@
 /**
  * 倪海厦 天纪 / 地纪 / 人纪 — 统一导出
  *
- * 倪海厦（1954-2012），美国汉唐中医学院创办人，
- * 当代少见的「命、相、卜、山、医」五术兼备之旷世奇人。
+ * 原仓库历史资料，未逐条核实，不接入当前排盘、知识检索或模型上下文。
  *
  * 三纪体系：
  *   天纪 —— 上知天文（紫微斗数、易经、堪舆、推命、面相、测字）
@@ -15,7 +14,7 @@ export { TIANJI_MODULES, HEXAGRAMS, FENGSHUI_ENTRIES, TIANJI_EPISODES, TIANJI_QU
 export { RENJI_MODULES, ACU_EXPERIENCES, TRANS_NEEDLING, HANTANG_FORMULAS, CLASSIC_FORMULAS, RENJI_STATS } from './renji';
 export { DIJI_MODULES, DIJI_STATS } from './diji';
 
-/** 倪海厦完整传记 */
+/** 旧版人物资料索引，非经校勘的传记。 */
 export const NI_HAIXIA_BIO = {
   name: '倪海厦',
   nameVariant: '倪海夏',
@@ -28,7 +27,6 @@ export const NI_HAIXIA_BIO = {
   education: '东吴大学政治系',
   title: '美国汉唐中医学院创办人',
   titles: [
-    '命、相、卜、山、医 五术兼备之旷世奇人',
     '美国汉唐中医学院院长',
     '美国加州中医药大学博士指导教授',
     '佛罗里达州卫生署中医委员会最高委员（2000-2003）',

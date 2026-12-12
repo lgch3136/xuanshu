@@ -9,16 +9,16 @@ interface ChartSummaryProps {
 }
 
 const PatternLevelStyle = {
-  excellent: { dot: 'bg-amber-400', label: 'text-amber-500', badge: 'text-amber-500 bg-amber-500/10 border-amber-500/25' },
+  excellent: { dot: 'bg-cyan-400', label: 'text-cyan-500', badge: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/25' },
   good: { dot: 'bg-sky-400', label: 'text-sky-500', badge: 'text-sky-500 bg-sky-500/10 border-sky-500/25' },
   neutral: { dot: 'bg-slate-400', label: 'text-slate-400', badge: 'text-slate-400 bg-slate-500/10 border-slate-500/20' },
-  caution: { dot: 'bg-orange-500', label: 'text-orange-500', badge: 'text-orange-500 bg-orange-500/10 border-orange-500/25' },
+  caution: { dot: 'bg-rose-500', label: 'text-rose-500', badge: 'text-rose-500 bg-rose-500/10 border-rose-500/25' },
 };
 
 export default function ChartSummary({ chart }: ChartSummaryProps) {
-  const patterns = detectPatterns(chart);
+  const patterns = chart.birthInfo.unknownTime ? [] : detectPatterns(chart);
   const { stars: mingStars, keywords, nature } = getMingGongSummary(chart);
-  const currentDx = chart.daXians[chart.currentDaXianIndex];
+  const currentDx = chart.birthInfo.unknownTime ? undefined : chart.daXians[chart.currentDaXianIndex];
 
   const siHuaSummary: { name: string; siHua: string; palaceName: string }[] = [];
   for (const palace of chart.palaces) {
@@ -75,8 +75,8 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                   <span key={k} className="text-[10px] px-2 py-0.5 rounded-full"
                     style={{
                       color: 'var(--t-gold)',
-                      background: 'rgba(212,168,67,0.08)',
-                      border: '1px solid rgba(212,168,67,0.15)',
+                      background: 'rgba(130,200,220,0.08)',
+                      border: '1px solid rgba(47,113,136,0.18)',
                     }}>
                     {k}
                   </span>
@@ -89,7 +89,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
             <div className="text-[9px] mb-1" style={{ color: 'var(--t-faint)', opacity: 0.85 }}>五行局 · 当前大限</div>
             <div className="text-[11px]" style={{ color: 'var(--t-text2)' }}>{chart.wuxingJuName}</div>
             {currentDx && (
-              <div className="text-[11px] text-purple-500 mt-0.5">
+              <div className="text-[11px] text-cyan-500 mt-0.5">
                 {currentDx.startAge}~{currentDx.endAge}岁 · {currentDx.palaceName}
               </div>
             )}
@@ -103,9 +103,24 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
             农历 {chart.lunarInfo.lunarYear}年{chart.lunarInfo.isLeapMonth ? '闰' : ''}
             {chart.lunarInfo.lunarMonth}月{chart.lunarInfo.lunarDay}日
           </span>
-          <span>{STEMS[chart.lunarInfo.yearStem]}{BRANCHES[chart.lunarInfo.yearBranch]}年 · {BRANCHES[chart.birthInfo.hour]}时</span>
+          <span>
+            {STEMS[chart.lunarInfo.yearStem]}{BRANCHES[chart.lunarInfo.yearBranch]}年 · {chart.birthInfo.unknownTime ? '时辰不详（暂排）' : `${BRANCHES[chart.birthInfo.hour]}时`}
+          </span>
           <span>命宫{BRANCHES[chart.mingGongBranch]} · 身宫{BRANCHES[chart.shenGongBranch]}</span>
         </div>
+        <details className="ziwei-methodology">
+          <summary>排盘口径与未计算项</summary>
+          <div>
+            <p><strong>排盘配置</strong>{chart.methodology.profile}</p>
+            <p><strong>换年与闰月</strong>{chart.methodology.yearBoundary}{chart.methodology.leapMonth}</p>
+            <p><strong>时间校正</strong>{chart.methodology.timeBasis}</p>
+            <p><strong>限运层级</strong>{chart.methodology.layers}</p>
+            <p><strong>未自动判定</strong>{chart.methodology.notCalculated.join('、')}</p>
+          </div>
+        </details>
+        {chart.birthInfo.unknownTime && (
+          <p className="ziwei-uncertainty-note">时辰不详时只显示子时占位盘；命身、格局与唯一大限均不能视为确定结论，建议确认时辰后重排。</p>
+        )}
       </div>
       </motion.div>
 
@@ -124,10 +139,10 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
           <div className="grid grid-cols-2 gap-2">
             {siHuaSummary.map(({ name, siHua, palaceName }) => {
               const colors: Record<string, { text: string; bg: string; border: string }> = {
-                '禄': { text: '#4ade80', bg: 'rgba(74,222,128,0.06)', border: 'rgba(74,222,128,0.2)' },
-                '权': { text: '#60a5fa', bg: 'rgba(96,165,250,0.06)', border: 'rgba(96,165,250,0.2)' },
-                '科': { text: '#facc15', bg: 'rgba(250,204,21,0.06)', border: 'rgba(250,204,21,0.2)' },
-                '忌': { text: '#f87171', bg: 'rgba(248,113,113,0.06)', border: 'rgba(248,113,113,0.2)' },
+                '禄': { text: '#3f746f', bg: 'rgba(63,116,111,0.08)', border: 'rgba(63,116,111,0.24)' },
+                '权': { text: '#2f7188', bg: 'rgba(47,113,136,0.08)', border: 'rgba(47,113,136,0.24)' },
+                '科': { text: '#82c8dc', bg: 'rgba(130,200,220,0.10)', border: 'rgba(130,200,220,0.26)' },
+                '忌': { text: '#8f3f50', bg: 'rgba(143,63,80,0.08)', border: 'rgba(143,63,80,0.24)' },
               };
               const c = colors[siHua] || colors['禄'];
               return (
@@ -158,8 +173,8 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
         <div className="card-glass rounded-xl p-4">
           <div className="text-[10px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
             <span style={{ color: 'var(--t-gold)', opacity: 0.6 }}>◉</span>
-            格局识别
-            <span className="text-[9px] ml-auto" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{patterns.length}个格局</span>
+            组合与格局索引
+            <span className="text-[9px] ml-auto" style={{ color: 'var(--t-faint)', opacity: 0.75 }}>{patterns.length}条结构</span>
           </div>
           <div className="space-y-2">
             {patterns.map((p, i) => {
@@ -191,21 +206,21 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                     <div className="mt-2 pl-3.5 space-y-0.5">
                       {p.conditions.required.length > 0 && (
                         <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                          <span className="font-medium" style={{ color: 'var(--t-gold)' }}>必须</span>
+                          <span className="font-medium" style={{ color: 'var(--t-gold)' }}>已满足</span>
                           <span style={{ opacity: 0.6 }}> · </span>
                           {p.conditions.required.join('、')}
                         </div>
                       )}
                       {p.conditions.bonus && p.conditions.bonus.length > 0 && (
                         <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                          <span className="font-medium text-emerald-500">加分</span>
+                          <span className="font-medium text-emerald-500">增强线索</span>
                           <span style={{ opacity: 0.6 }}> · </span>
                           {p.conditions.bonus.join('、')}
                         </div>
                       )}
                       {p.conditions.breaking && p.conditions.breaking.length > 0 && (
                         <div className="text-[9px] leading-relaxed" style={{ color: 'var(--t-text2)', opacity: 0.85 }}>
-                          <span className="font-medium text-orange-500">破格</span>
+                          <span className="font-medium text-rose-500">减力线索</span>
                           <span style={{ opacity: 0.6 }}> · </span>
                           {p.conditions.breaking.join('、')}
                         </div>
@@ -213,9 +228,11 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                     </div>
                   )}
 
+                  {p.boundary && <p className="text-[9px] mt-2 pl-3.5 leading-relaxed" style={{ color: 'var(--t-faint)' }}>{p.boundary}</p>}
                   {p.source && (
-                    <div className="text-[9px] mt-1.5 pl-3.5" style={{ color: 'var(--t-faint)', opacity: 0.5 }}>
-                      出处 · {p.source}
+                    <div className="text-[9px] mt-1.5 pl-3.5" style={{ color: 'var(--t-faint)' }}>
+                      {p.sourceStatus} · {p.source}
+                      {p.sourceUrl && <a href={p.sourceUrl} target="_blank" rel="noreferrer" className="ml-1" style={{ color: 'var(--t-accent)' }}>核对 ↗</a>}
                     </div>
                   )}
                 </motion.div>
@@ -234,7 +251,7 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
       >
       <div className="card-glass rounded-xl p-4">
         <div className="text-[10px] tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--t-faint)' }}>
-          <span className="text-purple-500/60">◎</span>
+          <span className="text-cyan-500/60">◎</span>
           大限运程
         </div>
         <div className="grid grid-cols-3 gap-2">
@@ -246,10 +263,10 @@ export default function ChartSummary({ chart }: ChartSummaryProps) {
                 className="text-[10px] px-2 py-2 rounded-lg text-center transition-colors"
                 style={{
                   border: isCurrent
-                    ? '1px solid rgba(147,51,234,0.4)'
+                    ? '1px solid rgba(130,200,220,0.38)'
                     : '1px solid var(--t-border)',
-                  background: isCurrent ? 'rgba(147,51,234,0.08)' : 'transparent',
-                  color: isCurrent ? '#a78bfa' : 'var(--t-faint)',
+                  background: isCurrent ? 'rgba(130,200,220,0.08)' : 'transparent',
+                  color: isCurrent ? 'var(--t-accent)' : 'var(--t-faint)',
                 }}
               >
                 <div className="font-mono tabular-nums">{dx.startAge}~{dx.endAge}</div>
