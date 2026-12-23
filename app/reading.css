@@ -18,7 +18,7 @@
 }
 .reading-icon:hover, .model-refresh:hover { color: var(--ac-dim); background: var(--ac-bg); }
 .ai-model-picker, .model-line { min-width: 0; }
-.model-line { display: flex; align-items: center; gap: 6px; }
+.model-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .model-line select {
   color: var(--tx-1); background: var(--bg-card); border: 1px solid var(--bdr-med);
   border-radius: 6px; height: 39px; font: 14px var(--font-ui); padding: 0 6px;
@@ -92,9 +92,14 @@
 .reading-compose .reading-send { display: grid; place-items: center; flex: 0 0 40px; padding: 0; min-height: 40px; }
 .reading-compose .reading-send:disabled { background: var(--bg-1); color: var(--tx-3); opacity: 1; }
 .reading-topics-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+@container (max-width: 355px) {
+  .model-line:has(.model-refresh) select:first-child { flex-basis: 100%; }
+  .model-line:has(.model-refresh) select + select { flex-grow: 1; }
+}
 @container (max-width: 305px) {
   .reading-topics button { flex: 1 0 28%; font-size: 13px; }
-  .model-line select + select { flex-basis: 68px; }
+  .model-line select:first-child { flex-basis: 100%; }
+  .model-line select + select { flex: 1 0 68px; }
   .model-line { gap: 4px; }
 }
 .heming-body { width: min(1100px, calc(100% - 48px)); margin: auto; padding-bottom: 48px; }

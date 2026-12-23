@@ -42,7 +42,7 @@ npm run lan:off
 在解读栏选择模型与可用的思考强度。配置仅放在服务端环境或未跟踪的 `.env.local`，参见 [.env.example](.env.example)。修改后重启服务。
 
 - **GPT**：本机安装并登录 Codex CLI 后，通过桌面开关或 `npm run --silent lan:url` 输出的本机授权地址进入。模型和思考强度按已登录账户返回的列表展示；不需要填写 OpenAI API key。普通 `npm run dev` 不会自动授权。切勿将本机 Codex 登录态放到公开服务器。
-- **DeepSeek**：配置 `AI_PROVIDER=deepseek` 和 `DEEPSEEK_API_KEY`，默认使用 `deepseek-flash`。公开部署只提供配置的型号；本机授权后可选的型号以菜单为准。调用可能产生费用。
+- **DeepSeek**：配置 `AI_PROVIDER=deepseek` 和 `DEEPSEEK_API_KEY`，默认使用 `deepseek-flash`。按 [2026-12-14 官方公告](https://api-docs.deepseek.com/zh-cn/news/news261214/)，该滚动别名对应 V4.1 Flash 1214，无需在模型 ID 后拼接日期。版本标注依据公告，并非固定快照；自定义网关不推定版本。公开部署只提供配置的型号；本机授权后可选的型号以菜单为准。调用可能产生费用。
 - **本地核对（非 AI）**：可选 `AI_ALLOW_LOCAL_FALLBACK=1`，按已计算盘面生成规则说明。这里的“本地”指本站服务进程。明确选择 AI 型号后若调用失败，会提示重试，不会将本地内容伪装成模型输出。
 
 分享窗口默认不带姓名，但日期、时刻、地点等仍可能识别个人。地址栏和访问日志可能包含排盘参数。模型提问会发送必要的盘面摘要和对话，请勿输入敏感资料。详见[隐私说明](app/privacy/page.tsx)和[排盘口径](app/methodology/page.tsx)。传统术数仅供文化研读，不替代专业意见或现实决策。

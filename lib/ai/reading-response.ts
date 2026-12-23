@@ -3,6 +3,7 @@ import { aiFailureResponse, canUseLocalFallback } from './failure-response';
 import { isAiProviderTimeoutError, streamOpenAICompatibleChat, type AiMessage } from './openai-compatible';
 import { getAiProviderChoice, normalizeAiProviderChoice, type AiProviderChoice } from './provider-options';
 import { hasCodexAccess, withAiRequestGuard } from './request-guard';
+import { officialFlashLabel } from './deepseek-models';
 
 interface ReadingSources {
   messages: () => AiMessage[];
@@ -44,10 +45,12 @@ export async function readingResponse(request: Request, body: Record<string, unk
     });
     if ('error' in guarded) return guarded.error;
     const result = guarded.value;
+    const label = result?.provider === 'deepseek' ? officialFlashLabel(result.model) : undefined;
     if (result) return new Response(result.stream, {
       headers: {
         ...STREAM_HEADERS,
         'X-AI-Provider': result.provider, 'X-AI-Model': result.model,
+        ...(label ? { 'X-AI-Model-Label': label } : {}),
         ...(result.reasoningEffort ? { 'X-AI-Reasoning-Effort': result.reasoningEffort } : {}),
       },
     });

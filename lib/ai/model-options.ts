@@ -36,18 +36,18 @@ export function isCodexReasoningEffort(value: unknown): value is CodexReasoningE
   return typeof value === 'string' && Object.hasOwn(REASONING_LABELS, value);
 }
 
-export function formatAiSelection(selection: AiModelSelection) {
-  const model = getAiProviderLabel(selection.model || selection.provider);
+export function formatAiSelection(selection: AiModelSelection, label?: string | null) {
+  const model = label || getAiProviderLabel(selection.model || selection.provider);
   return selection.reasoningEffort ? `${model} · ${REASONING_LABELS[selection.reasoningEffort]}` : model;
 }
 
-export function formatAiResponseSource(provider: string | null, model: string | null, effort: string | null) {
+export function formatAiResponseSource(provider: string | null, model: string | null, effort: string | null, label?: string | null) {
   if (provider === 'local') return '本地核对（非 AI）';
   if (provider === 'local-fallback') return '本地基础解读';
   if (isCodexProvider(provider ?? undefined) || provider === 'deepseek') return formatAiSelection({
     provider: provider === 'deepseek' ? 'deepseek' : 'codex', model: model ?? undefined,
     reasoningEffort: isCodexReasoningEffort(effort) ? effort : undefined,
-  });
+  }, provider === 'deepseek' ? label : undefined);
   return getAiProviderLabel(model ?? provider ?? undefined) || '智能解读';
 }
 

@@ -11,7 +11,7 @@ import {
 } from './codex-cli';
 import { isCodexProvider, type AiProviderChoice } from './provider-options';
 import { getCodexModelCatalog, validateCodexSelection } from './codex-models';
-import { configuredDeepSeekModel, validateDeepSeekSelection } from './deepseek-models';
+import { configuredDeepSeekModel, DEEPSEEK_API_BASE, DEEPSEEK_FLASH_MODEL, validateDeepSeekSelection } from './deepseek-models';
 import { IncompleteSseEventError, readSseMessages } from './sse-client';
 
 export interface AiRuntimeConfig {
@@ -59,8 +59,8 @@ export function isAiProviderTimeoutError(error: unknown) {
 const PROVIDER_DEFAULTS: Record<string, { key: string; baseUrl: string; model: string }> = {
   deepseek: {
     key: 'DEEPSEEK_API_KEY',
-    baseUrl: 'https://api.deepseek.com/v1',
-    model: 'deepseek-flash',
+    baseUrl: DEEPSEEK_API_BASE,
+    model: DEEPSEEK_FLASH_MODEL,
   },
   openai: {
     key: 'OPENAI_API_KEY',

@@ -52,7 +52,7 @@ describe('Codex CLI AI provider', () => {
     }
   });
 
-  it('uses DeepSeek V4.1 Flash 1017 through the stable official model id by default', () => {
+  it('uses the stable official DeepSeek Flash id rather than a dated model name', () => {
     const previousKey = process.env.DEEPSEEK_API_KEY;
     const previousModel = process.env.DEEPSEEK_MODEL;
     process.env.DEEPSEEK_API_KEY = 'test-key';
@@ -72,7 +72,7 @@ describe('Codex CLI AI provider', () => {
     }
   });
 
-  it('labels current Flash 1017 and historical model responses accurately', () => {
+  it('does not assign a release date to historical responses without a version label', () => {
     expect(getAiProviderLabel('deepseek')).toBe('DeepSeek');
     expect(getAiProviderLabel('deepseek-flash')).toBe('DeepSeek Flash');
     expect(getAiProviderLabel('deepseek-v4-flash')).toBe('DeepSeek Flash');

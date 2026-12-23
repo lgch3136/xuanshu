@@ -97,7 +97,8 @@ export function useAiModelSelection() {
   const canSubmit = !loading && !!catalog && (!!selection.model || localOnly);
   return {
     selection, update, catalog, loading, error, canSubmit, localOnly,
-    label: localOnly ? '本地核对（非 AI）' : formatAiSelection(selection),
+    label: localOnly ? '本地核对（非 AI）' : formatAiSelection(selection,
+      selection.provider === 'deepseek' ? catalog?.deepseekModels?.find(item => item.id === selection.model)?.label : undefined),
     refresh: () => setRevision(value => value + 1),
     request: selection,
   };

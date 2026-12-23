@@ -183,7 +183,8 @@ function Conversation({
       if (!response.body) throw new Error('没有收到解读内容，请重试。');
       update({ localOnly: ai.localOnly || response.headers.get('X-AI-Provider') === 'local-fallback',
         source: formatAiResponseSource(response.headers.get('X-AI-Provider'),
-        response.headers.get('X-AI-Model'), response.headers.get('X-AI-Reasoning-Effort')) });
+          response.headers.get('X-AI-Model'), response.headers.get('X-AI-Reasoning-Effort'),
+          response.headers.get('X-AI-Model-Label')) });
       await readAssistantText(response.body, answer => update({ answer, status: 'receiving' }), controller.signal);
       controller.signal.throwIfAborted();
       update({ status: 'complete' });

@@ -150,6 +150,16 @@ describe.each(['紫微', '八字'] as const)('%s解读面板', name => {
     expect(document.body.textContent).toContain('完整句尾');
     expect(document.body.textContent).toContain('仅限本地。');
   });
+
+  it('keeps the Flash release of the original reply when switching to GPT', async () => {
+    await render();
+    expect(byLabel<HTMLSelectElement>('解读模型').selectedOptions[0].textContent).toBe('DeepSeek V4.1 Flash 1214');
+    await ask('版本核对');
+    expect(service.requests[0].body).toMatchObject({ provider: 'deepseek', model: 'deepseek-flash', reasoningEffort: 'max' });
+    await respond(0, '第一条回答。');
+    await choose('解读模型', 'codex:gpt-6-astra');
+    expect(document.querySelector('.reading-meta')?.textContent).toContain('DeepSeek V4.1 Flash 1214');
+  });
 });
 
 it('keeps an unsent question while completing both forms, then isolates a new partner', async () => {

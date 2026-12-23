@@ -42,7 +42,55 @@ beforeEach(() => {
   vi.mocked(getCodexModelCatalog).mockResolvedValue({ models, authenticated: true });
   vi.mocked(runCodexCliChat).mockResolvedValue('根据盘面资料，以下是可核对的结构说明。');
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+describe('DeepSeek rolling model release', () => {
+  beforeEach(() => {
+    vi.stubEnv('AI_PROVIDER', 'deepseek');
+    vi.stubEnv('XUANSHU_AI_ACCESS_TOKEN', undefined);
+    vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic-only');
+    vi.stubEnv('DEEPSEEK_MODEL', undefined);
+    vi.stubEnv('DEEPSEEK_BASE_URL', undefined);
+    vi.stubEnv('DEEPSEEK_REASONING_EFFORT', 'max');
+  });
+
+  it.each([
+    ['紫微', ziwei, '/api/interpret'], ['八字', bazi, '/api/bazi/interpret'], ['合盘', heming, '/api/heming'],
+  ] as const)('%s sends the API alias and matches the release in the menu and response', async (_name, post, path) => {
+    const catalog = await (await getModels(new Request('https://example.com/api/ai/models'))).json();
+    expect(catalog.deepseekModels).toEqual([expect.objectContaining({
+      id: 'deepseek-flash', label: 'DeepSeek V4.1 Flash 1214', isDefault: true, defaultEffort: 'max',
+    })]);
+    const upstream = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response('data: {"choices":[{"delta":{"content":"测试"}}]}\n\ndata: [DONE]\n\n'),
+    );
+    vi.stubGlobal('fetch', upstream);
+    const response = await post(request(path, { provider: 'deepseek', model: 'deepseek-flash', reasoningEffort: undefined }));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('[DONE]');
+    const [url, init] = upstream.mock.calls[0];
+    expect(url).toBe('https://api.deepseek.com/v1/chat/completions');
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      model: 'deepseek-flash', reasoning_effort: 'max', thinking: { type: 'enabled' },
+    });
+    const header = response.headers;
+    expect(header.get('X-AI-Model')).toBe('deepseek-flash');
+    expect(header.get('X-AI-Model-Label')).toBe(catalog.deepseekModels[0].label);
+    expect(formatAiResponseSource(header.get('X-AI-Provider'), header.get('X-AI-Model'),
+      header.get('X-AI-Reasoning-Effort'), header.get('X-AI-Model-Label'))).toBe('DeepSeek V4.1 Flash 1214 · Max');
+  });
+
+  it.each([
+    ['deepseek-v4-flash', 'https://api.deepseek.com/v1/', 'DeepSeek V4.1 Flash 1214'],
+    ['deepseek-v4-pro', undefined, 'DeepSeek V4 Pro'],
+    ['deepseek-flash', 'https://example.com/v1', 'DeepSeek Flash'],
+  ])('respects the provider and release for %s via %s', async (id, endpoint, label) => {
+    vi.stubEnv('DEEPSEEK_MODEL', id);
+    vi.stubEnv('DEEPSEEK_BASE_URL', endpoint);
+    const catalog = await (await getModels(new Request('https://example.com/api/ai/models'))).json();
+    expect(catalog.deepseekModels).toEqual([expect.objectContaining({ id, label })]);
+  });
+});
 
 describe('actual Codex model selection', () => {
   it('keeps models collected after the first catalog page', () => {
